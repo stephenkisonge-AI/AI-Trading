@@ -1157,6 +1157,23 @@ def _has_protective_stop(client, symbol: str, now_utc: datetime,
     return False
 
 
+def _breakeven_stop_price(avg_entry: float) -> float:
+    """The stop price a breakeven move submits: avg_entry to the cent.
+
+    The "does the stop still need moving?" check must compare against
+    THIS price, not the raw avg_entry. A fill like 277.297315 rounds to
+    277.30; for a short that is still "above entry", so comparing with
+    the raw price re-fired the move every tick and Alpaca rejected each
+    identical replace with 42210000 "order parameters are not changed"
+    (GOOGL short, 2026-11-20: five MGMT ERROR alerts in a row).
+    """
+    return round(avg_entry, 2)
+
+
+# Alpaca's reply to a replace whose parameters equal the live order's.
+_REPLACE_UNCHANGED_CODE = "42210000"
+
+
 def _move_stop_to_breakeven(client, symbol: str, position, old_stop,
                             remaining_qty: float) -> dict:
     """Replace the resting OCO stop leg's stop_price with avg_entry_price.
@@ -1173,7 +1190,7 @@ def _move_stop_to_breakeven(client, symbol: str, position, old_stop,
     avg_entry = float(getattr(position, "avg_entry_price", 0) or 0)
     if avg_entry <= 0:
         return {"success": False, "error": "missing avg_entry_price"}
-    stop_px = round(avg_entry, 2)
+    stop_px = _breakeven_stop_price(avg_entry)
     out: dict = {
         "old_stop_order_id": str(getattr(old_stop, "id", "")),
         "old_stop_price": float(getattr(old_stop, "stop_price", 0) or 0),
@@ -1190,7 +1207,14 @@ def _move_stop_to_breakeven(client, symbol: str, position, old_stop,
         out["new_stop_order_id"] = str(getattr(replaced, "id", "") or old_stop.id)
         out["success"] = True
     except Exception as exc:
-        out["error"] = f"replace stop failed: {exc}"
+        if _REPLACE_UNCHANGED_CODE in str(exc):
+            # The stop already sits at the breakeven price: the goal of
+            # the move holds, so this is not an error worth an alert.
+            out["new_stop_order_id"] = out["old_stop_order_id"]
+            out["success"] = True
+            out["already_at_breakeven"] = True
+        else:
+            out["error"] = f"replace stop failed: {exc}"
     return out
 
 
@@ -1323,8 +1347,11 @@ def manage_position(
         stop_px = float(getattr(resting_stop, "stop_price", 0) or 0)
         # Only move if the current stop is still on the loss side of
         # avg_entry (below it for longs, ABOVE it for shorts) — i.e. we
-        # haven't already moved it to breakeven on a prior scan.
-        needs_move = (stop_px > avg_entry) if is_short else (stop_px < avg_entry)
+        # haven't already moved it to breakeven on a prior scan. Compared
+        # with the cent-rounded price the move submits, so a stop already
+        # moved there is never "moved" again.
+        be_px = _breakeven_stop_price(avg_entry)
+        needs_move = (stop_px > be_px) if is_short else (stop_px < be_px)
         if stop_px > 0 and needs_move:
             remaining_qty = float(getattr(position, "qty", 0))
             rep = _move_stop_to_breakeven(

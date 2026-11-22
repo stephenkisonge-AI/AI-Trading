@@ -235,6 +235,61 @@ def test_management_short_stop_already_at_breakeven_no_move():
     assert res is None
 
 
+def test_management_short_stop_at_rounded_breakeven_no_move():
+    # GOOGL 2026-11-20: avg entry 277.297315, stop already moved to the
+    # cent-rounded 277.30. That is "above entry" by a fraction of a cent,
+    # which used to re-fire the move every tick; Alpaca rejected each
+    # identical replace (42210000) → five MGMT ERROR alerts.
+    pos = _open_short_position(qty=-54, avg_entry=277.297315)
+    client = MgmtFakeClient(orders=[
+        _filled_sell_entry(qty=108, filled_at=datetime(2026, 5, 28, 14, 0, tzinfo=_UTC)),
+        _open_buy_stop(stop_price=277.30),
+        _filled_buy_limit_cover(qty=54, filled_at=datetime(2026, 5, 28, 14, 10, tzinfo=_UTC)),
+    ])
+    now = _et_dt(date(2026, 5, 28), time(10, 30))
+    res = manage_position(client=client, position=pos, now_et=now,
+                          spy_5min_with_indicators=None)
+    assert res is None
+    assert client.replaced == []
+
+
+def test_management_short_odd_entry_still_moves_to_rounded_breakeven():
+    # The first move after TP1 with an odd-cent entry still happens, and
+    # submits the cent-rounded price.
+    pos = _open_short_position(qty=-54, avg_entry=277.297315)
+    client = MgmtFakeClient(orders=[
+        _filled_sell_entry(qty=108, filled_at=datetime(2026, 5, 28, 14, 0, tzinfo=_UTC)),
+        _open_buy_stop(stop_price=279.17),
+        _filled_buy_limit_cover(qty=54, filled_at=datetime(2026, 5, 28, 14, 10, tzinfo=_UTC)),
+    ])
+    now = _et_dt(date(2026, 5, 28), time(10, 30))
+    res = manage_position(client=client, position=pos, now_et=now,
+                          spy_5min_with_indicators=None)
+    assert res["action"] == "breakeven_move"
+    assert res["success"] is True
+    assert float(client.replaced[0][1].stop_price) == 277.30
+
+
+def test_breakeven_replace_unchanged_reply_is_not_an_error():
+    # If Alpaca still answers "order parameters are not changed", the
+    # stop is already where the move wants it: success, flagged, no error.
+    from src.day_trader import _move_stop_to_breakeven
+
+    class _Stop:
+        id = "buystop-GOOGL"
+        stop_price = 277.30
+
+    class _Client:
+        def replace_order_by_id(self, order_id, req):
+            raise Exception('{"code":42210000,"message":"order parameters are not changed"}')
+
+    pos = _open_short_position(qty=-54, avg_entry=277.297315)
+    out = _move_stop_to_breakeven(_Client(), "GOOGL", pos, _Stop(), 54)
+    assert out["success"] is True
+    assert out["already_at_breakeven"] is True
+    assert out["error"] is None
+
+
 def test_management_short_time_stop_fires_when_stalled():
     # Entry 100, buy stop 101.5 → R = 1.5, threshold = 100 − 0.375 = 99.625.
     # 35 min after fill, price 99.9 (> threshold → insufficient progress).

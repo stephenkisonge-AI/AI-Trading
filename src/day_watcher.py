@@ -492,6 +492,8 @@ def run_intraday_scan(now_et: datetime) -> dict:
                   f" qty={act.get('qty')} stop={act.get('stop_price')}")
             if err:
                 send_alert(f"⚠️ MGMT ERROR — {symbol} {action}: {err}")
+            elif action == "breakeven_move" and act.get("already_at_breakeven"):
+                pass  # stop was already there; nothing changed, nothing to say
             elif action == "breakeven_move":
                 send_alert(
                     f"📍 STOP → BREAKEVEN — {symbol} stop moved to "
