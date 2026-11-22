@@ -523,3 +523,43 @@ class TestSummary:
         assert s["n"] == 2
         assert s["win_rate"] == 0.5
         assert s["exit_mix"] == {"stop": 2, "tp1": 1}
+
+
+# =========================================================================
+# Regime-exit rules (2026-11-22): production label vs confirmed close
+# =========================================================================
+
+class TestRegimeExitRules:
+    """A sell-off out of an uptrend: 240 days rising, then a sharp drop.
+    Price falls below EMA200 while EMA50 is still above it, so the label
+    reads UNCLASSIFIED (no BEARISH) — only the confirmed-close rule exits.
+    """
+    DAY0 = _utc(2024, 1, 1)
+
+    def _daily(self, drop_closes: list[float]) -> pd.DataFrame:
+        rising = [100.0 + i * 0.5 for i in range(240)]        # to ~219.5
+        closes = rising + drop_closes
+        rows = [_ohlc(c, c, c, c) for c in closes]
+        return _bars(self.DAY0, timedelta(days=1), rows)
+
+    def _floor_after(self, daily: pd.DataFrame) -> datetime:
+        return daily.index[-1].to_pydatetime() + timedelta(days=1)
+
+    def test_one_close_below_is_not_confirmed(self):
+        daily = self._daily([219.0] * 5 + [140.0])
+        floor = self._floor_after(daily)
+        assert replay._regime_at(daily, floor) == "UNCLASSIFIED"
+        assert not replay._regime_exit_due(daily, floor, "confirmed")
+        assert not replay._regime_exit_due(daily, floor, "label")
+
+    def test_two_closes_below_exit_only_under_confirmed(self):
+        daily = self._daily([219.0] * 5 + [140.0, 138.0])
+        floor = self._floor_after(daily)
+        assert replay._regime_at(daily, floor) == "UNCLASSIFIED"
+        assert replay._regime_exit_due(daily, floor, "confirmed")
+        assert not replay._regime_exit_due(daily, floor, "label")
+
+    def test_reclaim_breaks_the_confirmation(self):
+        daily = self._daily([219.0] * 5 + [140.0, 219.0])
+        floor = self._floor_after(daily)
+        assert not replay._regime_exit_due(daily, floor, "confirmed")

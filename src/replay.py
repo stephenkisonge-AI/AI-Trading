@@ -69,6 +69,7 @@ import pandas as pd
 
 from src.indicators import add_indicators
 from src.strategy import (
+    _ema_series,
     _find_swing_lows,
     classify_regime,
     evaluate_setup_a,
@@ -246,6 +247,39 @@ def _regime_at(daily: pd.DataFrame, day_floor: datetime) -> str:
     return classify_regime(d)
 
 
+# Regime-exit rules (2026-11-22 experiment):
+#   "label"     — production: exit when the daily label is BEARISH (close
+#                 < EMA200 AND EMA50 < EMA200). In a sharp sell-off out of
+#                 an uptrend EMA50 lags, the label reads UNCLASSIFIED for
+#                 weeks, and no regime exit fires.
+#   "confirmed" — Crypto Strategy.md's written rule: "daily close below
+#                 EMA 200 with confirmation candle" = the last
+#                 CONFIRM_CLOSES completed daily closes all below their
+#                 EMA200. BEARISH still exits too (it can only be stricter).
+REGIME_EXIT_RULES = ("label", "confirmed")
+CONFIRM_CLOSES = 2
+
+
+def _closes_below_ema200(daily: pd.DataFrame, day_floor: datetime,
+                         n: int = CONFIRM_CLOSES) -> bool:
+    """True when the last `n` completed daily closes before `day_floor`
+    all sit below their own EMA200, on the production-length frame."""
+    d = daily[daily.index < day_floor].tail(FRAME_LEN)
+    if len(d) < 200 + n - 1:
+        return False
+    closes = [float(c) for c in d["close"].to_list()]
+    e200 = _ema_series(closes, 200)
+    tail = list(zip(closes[-n:], e200[-n:]))
+    return all(e is not None and c < e for c, e in tail)
+
+
+def _regime_exit_due(daily: pd.DataFrame, day_floor: datetime,
+                     rule: str) -> bool:
+    if _regime_at(daily, day_floor) == "BEARISH":
+        return True
+    return rule == "confirmed" and _closes_below_ema200(daily, day_floor)
+
+
 def _h4_context(h4: pd.DataFrame, boundary: datetime):
     """(close, ema20, atr14) of the 4H bar that COMPLETED at `boundary`,
     with indicators computed on the production-length trailing slice."""
@@ -261,7 +295,8 @@ def _h4_context(h4: pd.DataFrame, boundary: datetime):
 
 def simulate_trade(sig: Signal, variant: str, daily: pd.DataFrame,
                    h4: pd.DataFrame, h1: pd.DataFrame,
-                   optimistic: bool = False) -> SimTrade:
+                   optimistic: bool = False,
+                   regime_exit: str = "label") -> SimTrade:
     """Walk 1H bars after the signal, applying the strategy-doc exit
     rules. See module docstring for the fill model and its biases.
 
@@ -339,7 +374,7 @@ def simulate_trade(sig: Signal, variant: str, daily: pd.DataFrame,
         day_floor = ts.replace(hour=0, minute=0, second=0, microsecond=0)
         if day_floor > last_regime_day:
             last_regime_day = day_floor
-            if _regime_at(daily, day_floor) == "BEARISH":
+            if _regime_exit_due(daily, day_floor, regime_exit):
                 close_out(o, ts, "regime_exit")
                 break
 
@@ -388,7 +423,8 @@ def simulate_trade(sig: Signal, variant: str, daily: pd.DataFrame,
 def replay_symbol(symbol: str, daily: pd.DataFrame, h4: pd.DataFrame,
                   h1: pd.DataFrame, start: datetime, end: datetime,
                   progress=None, setup: str = "A",
-                  stop_atr_floor: float | None = None) -> dict:
+                  stop_atr_floor: float | None = None,
+                  regime_exits: tuple[str, ...] = ("label",)) -> dict:
     """Evaluate every scan in [start, end] once, then run the two
     variants' books over the shared signal list. Returns
     {"signals": [Signal...], "trades": {"exact": [...], "window": [...]}}.
@@ -413,17 +449,27 @@ def replay_symbol(symbol: str, daily: pd.DataFrame, h4: pd.DataFrame,
         if progress and i % 200 == 0:
             progress(symbol, ts)
 
-    trades: dict[str, list[SimTrade]] = {"exact": [], "window": []}
-    for variant in ("exact", "window"):
+    def book(variant: str, rule: str) -> list[SimTrade]:
+        out: list[SimTrade] = []
         busy_until: datetime | None = None
         for sig in signals:
             if busy_until is not None and sig.scan_ts <= busy_until:
                 continue
             if not getattr(sig, variant):
                 continue
-            trade = simulate_trade(sig, variant, daily, h4, h1)
-            trades[variant].append(trade)
+            trade = simulate_trade(sig, variant, daily, h4, h1,
+                                   regime_exit=rule)
+            out.append(trade)
             busy_until = trade.exit_ts
+        return out
+
+    # The first rule keeps the historical "exact"/"window" keys; any
+    # further rule books under "<variant>@<rule>" over the SAME signals.
+    trades: dict[str, list[SimTrade]] = {}
+    for i, rule in enumerate(regime_exits):
+        for variant in ("exact", "window"):
+            key = variant if i == 0 else f"{variant}@{rule}"
+            trades[key] = book(variant, rule)
     return {"signals": signals, "trades": trades}
 
 

@@ -107,12 +107,23 @@ def main(argv=None) -> int:
     parser.add_argument("--stop-atr-floor", type=float, default=None,
                         help="Setup B only: widen the stop to at least "
                              "this many ATRs below entry")
+    parser.add_argument("--regime-exits", default="label",
+                        help="comma list of regime-exit rules to book over "
+                             "the same signals: label (production), "
+                             "confirmed (2 daily closes below EMA200). The "
+                             "first keeps the plain variant keys; others "
+                             "book as '<variant>@<rule>'.")
     parser.add_argument("--out", default=None)
     args = parser.parse_args(argv)
     if args.out is None:
         args.out = ("docs/phase6/experiment2_results.json" if args.setup == "A"
                     else "docs/phase6/setup_b_results.json")
-    variants = ("exact", "window") if args.setup == "A" else ("exact",)
+    regime_exits = tuple(r.strip() for r in args.regime_exits.split(",")
+                         if r.strip())
+    base_variants = ("exact", "window") if args.setup == "A" else ("exact",)
+    variants = tuple(v if i == 0 else f"{v}@{r}"
+                     for i, r in enumerate(regime_exits)
+                     for v in base_variants)
 
     load_dotenv()
     start = datetime.fromisoformat(args.start).replace(tzinfo=timezone.utc)
@@ -123,6 +134,7 @@ def main(argv=None) -> int:
 
     results = {"start": str(start), "end": str(end), "symbols": symbols,
                "setup": args.setup, "stop_atr_floor": args.stop_atr_floor,
+               "regime_exits": list(regime_exits),
                "per_symbol": {}, "combined": {}}
     all_trades: dict[str, list[SimTrade]] = {v: [] for v in variants}
     all_stop_hits: list[dict] = []
@@ -143,7 +155,8 @@ def main(argv=None) -> int:
             symbol, daily, h4, h1, start, end,
             progress=lambda sym, ts: print(f"[replay]   {sym} @ {ts:%Y-%m-%d}",
                                            flush=True),
-            setup=args.setup, stop_atr_floor=args.stop_atr_floor)
+            setup=args.setup, stop_atr_floor=args.stop_atr_floor,
+            regime_exits=regime_exits)
         sigs = out["signals"]
         signal_counts["scans"] += len(sigs)
         signal_counts["exact"] += sum(s.exact for s in sigs)
@@ -156,12 +169,13 @@ def main(argv=None) -> int:
             trades = out["trades"][variant]
             all_trades[variant].extend(trades)
             sym_result[variant] = {
-                "signals": sum(getattr(s, variant) for s in sigs),
+                "signals": sum(getattr(s, variant.split("@")[0]) for s in sigs),
                 "summary": summarize_trades(trades),
                 "trades": [_trade_dict(t) for t in trades],
             }
-            for t in trades:
-                all_stop_hits.extend(t.stop_hits)
+            if "@" not in variant:
+                for t in trades:
+                    all_stop_hits.extend(t.stop_hits)
         results["per_symbol"][symbol] = sym_result
         counts_msg = f"[replay] {symbol}: exact={sym_result['exact']['signals']}"
         if "window" in sym_result:
