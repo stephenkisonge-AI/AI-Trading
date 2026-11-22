@@ -852,6 +852,50 @@ def test_restart_after_tp_fill_repairs_state_instead_of_reselling(
     assert sells[0].stop_price == pytest.approx(100.05)
 
 
+def test_breakeven_enforce_does_not_loop_when_fill_price_rounds_down(
+        journal, broker, clock):
+    # A fill price with more digits than the price precision (100.0549 →
+    # submitted as 100.05) must not make the breakeven check see the
+    # placed stop as "below breakeven" forever and cancel + re-place it on
+    # every pass (the crypto twin of the GOOGL 2026-11-20 breakeven loop).
+    trade_id, stop = _seed_protected(journal, broker, fill_price=100.0549)
+    view = journal.trades()[trade_id]
+    tp1 = view.plan["tp1_price"]
+    broker.orders[stop.id].status = "canceled"
+    tp_coid = make_client_order_id("swing", SYM, "A", SIGNAL_TS, "tp1", 0)
+    tp_order = broker.new_order(SYM_NS, "sell", 2.5, "market", tp_coid)
+    broker.fill(tp_order, price=tp1)
+    journal.record_order_state(trade_id, f"{trade_id}-stop-0",
+                               broker_order_id=stop.id, status="canceled",
+                               filled_qty=0.0)
+    journal.record_action_intent(trade_id, f"{trade_id}-tp1-0", "tp1",
+                                 client_order_id=tp_coid, requested_qty=2.5)
+    journal.record_order_submitted(trade_id, f"{trade_id}-tp1-0",
+                                   broker_order_id=tp_order.id,
+                                   status="filled")
+    journal.record_order_state(trade_id, f"{trade_id}-tp1-0",
+                               broker_order_id=tp_order.id, status="filled",
+                               filled_qty=2.5, avg_fill_price=tp1)
+    _manage(broker, journal, clock, bid=tp1 + 0.05)  # reprotect + repair
+
+    actions = _manage(broker, journal, clock, bid=100.0)
+    assert "breakeven_enforce" in _kinds(actions)
+    sells = broker.open_sells(SYM_NS)
+    assert len(sells) == 1
+    assert sells[0].stop_price == pytest.approx(100.05)
+
+    # The stop now sits at the submitted breakeven price: later passes
+    # leave it alone. (Price above the stop so the fake broker does not
+    # trigger it.)
+    broker.prices[SYM_NS] = 101.0
+    for _ in range(3):
+        actions = _manage(broker, journal, clock, bid=101.0)
+        assert "breakeven_enforce" not in _kinds(actions)
+    sells = broker.open_sells(SYM_NS)
+    assert len(sells) == 1
+    assert sells[0].stop_price == pytest.approx(100.05)
+
+
 def test_unresolved_intent_recovery_before_management(journal, broker, clock):
     # Restart with an intent persisted but no broker response (crash
     # between submit and persistence) — the pass resolves it first.

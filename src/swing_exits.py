@@ -194,6 +194,20 @@ def size_position_at_limit(equity: float, entry_hint: float,
 # Protective stop placement (place + verify accepted + verify quantity)
 # =========================================================================
 
+def _submitted_stop_price(stop_price: float) -> float:
+    """The trigger price `_place_verified_stop` actually submits for
+    `stop_price` (rounded to the symbol's price precision).
+
+    Any "is the live stop below where it should be?" check must compare
+    against this, not the raw target: a fill price with more digits than
+    the precision (e.g. an averaged fill) can round DOWN, and comparing
+    with the raw price would then re-fire the cancel + re-place on every
+    pass — the crypto twin of the day strand's 2026-11-20 GOOGL
+    breakeven loop.
+    """
+    return round(stop_price, price_decimals_for(stop_price))
+
+
 def _place_verified_stop(client, journal, *, trade_id: str, symbol: str,
                          setup: str, signal_ts, stop_price: float,
                          config: ExecConfig, alert_fn,
@@ -214,7 +228,7 @@ def _place_verified_stop(client, journal, *, trade_id: str, symbol: str,
         out["unverified_reason"] = f"position unreadable or flat (qty={qty})"
     else:
         decimals = price_decimals_for(stop_price)
-        stop_px = round(stop_price, decimals)
+        stop_px = _submitted_stop_price(stop_price)
         limit_px = round(stop_price * (1 - config.stop_limit_offset_pct),
                          decimals)
         leg = next_leg(journal, trade_id, "stop")
@@ -1108,7 +1122,8 @@ def manage_swing_trades(client, journal, *, config: ExecConfig,
                 structural = view.plan.get("structural_stop") or 0.0
                 floor = max(structural, avg_entry)
                 current_trigger = float(getattr(stop_order, "stop_price", 0) or 0)
-                if floor > 0 and current_trigger < floor - QTY_TOLERANCE:
+                if (floor > 0 and current_trigger
+                        < _submitted_stop_price(floor) - QTY_TOLERANCE):
                     status, final = _cancel_stop_confirmed(
                         client, journal, view, stop_order, config, sleep_fn,
                         clock_fn)
