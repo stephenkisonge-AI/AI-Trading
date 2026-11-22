@@ -250,7 +250,7 @@ def _regime_at(daily: pd.DataFrame, day_floor: datetime) -> str:
 # Regime-exit rules (2026-11-22 experiment):
 #   "label"     — production: exit when the daily label is BEARISH (close
 #                 < EMA200 AND EMA50 < EMA200). In a sharp sell-off out of
-#                 an uptrend EMA50 lags, the label reads UNCLASSIFIED for
+#                 an uptrend EMA50 lags, the label reads BREAKDOWN for
 #                 weeks, and no regime exit fires.
 #   "confirmed" — Crypto Strategy.md's written rule: "daily close below
 #                 EMA 200 with confirmation candle" = the last

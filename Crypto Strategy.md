@@ -108,11 +108,18 @@ Run this check first, before anything else. Output the regime label:
 - **Choppy neutral:** Daily price oscillating within 5% of EMA 200
   with no clear direction over 20 candles.
 - **Bearish:** Daily close < EMA 200 AND EMA 50 < EMA 200.
+- **Breakdown:** Daily close < EMA 200 BUT EMA 50 ≥ EMA 200, and not
+  choppy (added 2026-11-22; formerly reported as UNCLASSIFIED). A
+  sell-off out of an uptrend, before the EMA 50/200 cross turns it
+  Bearish. Note that Choppy neutral, as implemented, is only ever
+  assigned within this same close-below / EMA 50-above combination.
 
 Trading rules by regime:
 - **Bullish:** Both Setup A and Setup B are armed.
 - **Improving neutral:** Only Setup A (pullbacks). No breakout chasing.
 - **Choppy neutral:** No new entries. Manage open positions only.
+- **Breakdown:** No new entries. Manage open positions only (stops
+  stay; no regime exit — see the hard-exit note below).
 - **Bearish:** No new swing entries. If DCA is enabled, it continues.
   Period.
 
@@ -270,6 +277,17 @@ market. Capital should be working.
 **Hard exit:** If the daily regime flips from bullish to bearish (daily
 close below EMA 200 with confirmation candle), exit ALL open swing
 positions at market regardless of P&L.
+
+> **As implemented (2026-11-22):** the live exit fires on the
+> **Bearish** label (close < EMA 200 AND EMA 50 < EMA 200), not on
+> closes below EMA 200 alone, so it does not fire in **Breakdown**. The
+> Phase 9 replay (docs/PHASE9_REGIME_EXIT.md) tested the written
+> two-closes rule against it: identical results, and zero regime exits
+> under either. Setup B enters only in Bullish, its stop sits at most
+> ~6% below entry while EMA 200 is at least 8% below (median 36%), and
+> trades resolve within days. **For Setup B the protective stop always
+> exits first; this rule is effectively superseded by it.** Revisit if
+> stops get materially wider or holds longer (e.g. a reworked Setup A).
 
 **Stops never widen.** Ever. They only tighten or move toward profit.
 

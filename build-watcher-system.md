@@ -438,7 +438,8 @@ No fuzzy filename matching. Exact path or it crashes loudly.
 
 Required functions:
 - `classify_regime(daily_df)` → one of `"BULLISH"`, `"IMPROVING_NEUTRAL"`,
-  `"CHOPPY_NEUTRAL"`, `"BEARISH"`, `"UNCLASSIFIED"`, or
+  `"CHOPPY_NEUTRAL"`, `"BEARISH"`, `"UNCLASSIFIED"` (renamed
+  `"BREAKDOWN"` 2026-11-22, see docs/PHASE9_REGIME_EXIT.md), or
   `"INSUFFICIENT DATA"` — exact strings, exact case, matching what
   `compute_regime.py` currently returns. Logic must come directly from
   `compute_regime.py` (port it line-by-line, not paraphrase). Returning

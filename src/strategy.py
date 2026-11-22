@@ -99,7 +99,14 @@ def compute_regime_details(daily_df: pd.DataFrame) -> dict:
     elif within_5pct:
         regime = "CHOPPY_NEUTRAL"
     else:
-        regime = "UNCLASSIFIED"
+        # Close below EMA200 while EMA50 is still at/above it, and not
+        # hugging EMA200: a sell-off out of an uptrend, before the
+        # EMA50/200 cross makes it BEARISH. Formerly "UNCLASSIFIED"
+        # (renamed 2026-11-22, label only — nothing trades in it: entries
+        # need BULLISH / IMPROVING_NEUTRAL, and management treats any
+        # non-BEARISH label as "hold, keep the stop"). See
+        # docs/PHASE9_REGIME_EXIT.md.
+        regime = "BREAKDOWN"
 
     info["regime"] = regime
     return info
@@ -107,7 +114,7 @@ def compute_regime_details(daily_df: pd.DataFrame) -> dict:
 
 def classify_regime(daily_df: pd.DataFrame) -> str:
     """Return just the regime label — one of BULLISH, IMPROVING_NEUTRAL,
-    CHOPPY_NEUTRAL, BEARISH, UNCLASSIFIED, or 'INSUFFICIENT DATA'.
+    CHOPPY_NEUTRAL, BREAKDOWN, BEARISH, or 'INSUFFICIENT DATA'.
     """
     return compute_regime_details(daily_df)["regime"]
 

@@ -176,6 +176,18 @@ def test_regime_choppy_neutral_pullback_below_ema200():
     assert details["regime"] == "CHOPPY_NEUTRAL"
 
 
+def test_regime_breakdown_sell_off_out_of_uptrend():
+    # Long rise, then a sharp drop: close falls well below EMA200 (more
+    # than 5%, so not choppy) while EMA50 is still above EMA200 — the
+    # Nov 2026 state of BTC/ETH/SOL/AVAX. Labelled BREAKDOWN (formerly
+    # UNCLASSIFIED); not BEARISH until the EMA50/200 cross.
+    closes = [100.0 + i * 0.5 for i in range(240)] + [219.0] * 5 + [140.0] * 2
+    details = compute_regime_details(_df(closes))
+    assert details["last_close"] < details["ema200"] * 0.95
+    assert details["ema50"] >= details["ema200"]
+    assert details["regime"] == "BREAKDOWN"
+
+
 def test_regime_details_includes_expected_keys_in_order():
     closes = [100.0 + i for i in range(250)]
     details = compute_regime_details(_df(closes))

@@ -532,7 +532,7 @@ class TestSummary:
 class TestRegimeExitRules:
     """A sell-off out of an uptrend: 240 days rising, then a sharp drop.
     Price falls below EMA200 while EMA50 is still above it, so the label
-    reads UNCLASSIFIED (no BEARISH) — only the confirmed-close rule exits.
+    reads BREAKDOWN (no BEARISH) — only the confirmed-close rule exits.
     """
     DAY0 = _utc(2024, 1, 1)
 
@@ -548,14 +548,14 @@ class TestRegimeExitRules:
     def test_one_close_below_is_not_confirmed(self):
         daily = self._daily([219.0] * 5 + [140.0])
         floor = self._floor_after(daily)
-        assert replay._regime_at(daily, floor) == "UNCLASSIFIED"
+        assert replay._regime_at(daily, floor) == "BREAKDOWN"
         assert not replay._regime_exit_due(daily, floor, "confirmed")
         assert not replay._regime_exit_due(daily, floor, "label")
 
     def test_two_closes_below_exit_only_under_confirmed(self):
         daily = self._daily([219.0] * 5 + [140.0, 138.0])
         floor = self._floor_after(daily)
-        assert replay._regime_at(daily, floor) == "UNCLASSIFIED"
+        assert replay._regime_at(daily, floor) == "BREAKDOWN"
         assert replay._regime_exit_due(daily, floor, "confirmed")
         assert not replay._regime_exit_due(daily, floor, "label")
 
