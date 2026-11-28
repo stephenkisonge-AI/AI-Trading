@@ -74,6 +74,26 @@ def test_gates_allow_short_when_switch_on(monkeypatch):
     assert decision.allowed is True
 
 
+def test_live_gate_replays_aapl_short_2026_11_24(monkeypatch):
+    # Real numbers: signal close 350.78, stop 352.16 (0.39% — passed the
+    # qualifier), filled at 351.42 (0.21%), stopped out within 3 minutes.
+    import src.day_data as day_data_mod
+    monkeypatch.setenv("WATCHER_DAY_ENABLE_SHORTS", "true")
+    aapl = dict(_short_setup_result(), symbol="AAPL", setup="B",
+                entry=350.78, stop=352.16, tp1=349.40, tp2=348.02)
+    now = datetime.now(timezone.utc)
+    monkeypatch.setattr(day_data_mod, "get_stock_latest_trade",
+                        lambda s: SimpleNamespace(price=351.42, timestamp=now))
+    decision = check_pre_execution_gates(FakeClient(), aapl, equity=100_000)
+    assert decision.allowed is False
+    assert "stop_too_tight_at_live_price_0.21pct" in decision.reason
+    # A short whose price moved AWAY from the stop is fine.
+    monkeypatch.setattr(day_data_mod, "get_stock_latest_trade",
+                        lambda s: SimpleNamespace(price=350.50, timestamp=now))
+    assert check_pre_execution_gates(FakeClient(), aapl,
+                                     equity=100_000).allowed is True
+
+
 # ---------------------------------------------------------------------------
 # Entry bundle
 # ---------------------------------------------------------------------------

@@ -51,8 +51,10 @@ if paper performance is strong, I will sit with results for at least
   - 3:55 – 4:00 PM: all positions flat.
 - **Max notional per trade: $30,000.** (Raised from the original $500 —
   that value was calibrated to a much smaller account and silently
-  throttled every trade to ~1 share; at $30K the 0.5%-risk sizing rule
-  is what actually binds.)
+  throttled every trade to ~1 share.) At $100K equity the 0.5%-risk rule
+  only binds for stops wider than ~1.7%; every tighter stop — most
+  trades in practice — is capped at $30K, so the real risk is
+  stop distance × $30K ($90 at a 0.3% stop, $300 at 1%).
 - **Max 3 trades per session.** Also keeps us within the PDT rule
   ceiling of 3 day-trades per 5 trading days if I ever migrate to a
   live margin account < $25K.
@@ -322,12 +324,20 @@ must stay bounded.
 1. Stop distance % = (entry − stop) / entry × 100
 2. Risk dollars = 0.5% of current account equity
 3. Required position size (notional) = risk dollars / stop distance %
-4. **Cap at $500 notional.**
+4. **Cap at $30,000 notional** (see Hard constraints).
 5. If calculated position < $50 notional, skip — fees + slippage will
    eat the edge.
 6. If stop distance < 0.3%, skip — too tight, normal noise stops us out.
 7. If stop distance > 3%, skip — too wide for an intraday move; 2R
    becomes unrealistic in a single session.
+8. **Re-check rule 6 at the live price** just before the market entry
+   (latest IEX trade). The setup is measured at the signal candle's
+   close, but the order fills ~1 minute later; if price has drifted so
+   the stop is now < 0.3% away (or already through it), skip. Added
+   2026-11-28: LLY (0.35% at signal → 0.14% at fill), AAPL-short
+   (0.39% → 0.21%), NVDA and TSLA all filled inside the floor; four of
+   those five drifted trades lost (−3.6R). Fails open (signal geometry
+   only) if the tape is unavailable or stale.
 
 Include ~0.05% per-side slippage in the math. Round share count down
 to whole shares.
@@ -488,7 +498,7 @@ Risk math:
   Risk per trade (0.5%): $XX
   Entry: $XXX
   Stop: $XXX (−0.9%)
-  Position size: $500 (capped) → X shares
+  Position size: $30,000 (capped) → X shares
   TP1: $XXX (+0.9%, +1R) — sell 50%, then breakeven stop
   TP2: $XXX (+1.8%, +2R) — sell 50%
   Time stop: 10:42 AM if not at +0.25R or better
@@ -517,7 +527,8 @@ sequence on its own.
   loss history, quote/spread, lifecycle stats) FAIL CLOSED: if the
   data is unavailable, new entries block — with one documented
   carve-out: an unusable IEX quote passes only when the tape shows a
-  fresh trade (market demonstrably active).
+  fresh trade (market demonstrably active). The last gate re-checks the
+  0.3% stop-distance floor against the live price (sizing rule 8).
 - If any gate fails: silent skip with reason logged in the next scan
   summary.
 - Otherwise: **market** entry (deterministic client order ID

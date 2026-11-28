@@ -323,6 +323,67 @@ def test_gates_ignore_crypto_positions_from_swing_strand():
     assert decision.allowed is True
 
 
+def _live_trade(monkeypatch, price, age_sec=1.0):
+    import src.day_data as day_data_mod
+    ts = datetime.now(timezone.utc) - timedelta(seconds=age_sec)
+    monkeypatch.setattr(day_data_mod, "get_stock_latest_trade",
+                        lambda s: SimpleNamespace(price=price, timestamp=ts))
+
+
+def test_live_gate_rejects_when_price_drifted_toward_stop(monkeypatch):
+    # Signal: entry 100 / stop 99 (1.0%). By entry time the tape is at
+    # 99.20 -> only 0.20% above the stop: inside the 0.3% noise floor.
+    _live_trade(monkeypatch, 99.20)
+    decision = check_pre_execution_gates(FakeClient(), _setup_result(),
+                                         equity=100_000)
+    assert decision.allowed is False
+    assert "stop_too_tight_at_live_price" in decision.reason
+    assert "live 99.20" in decision.reason
+
+
+def test_live_gate_rejects_when_price_already_through_stop(monkeypatch):
+    _live_trade(monkeypatch, 98.90)
+    decision = check_pre_execution_gates(FakeClient(), _setup_result(),
+                                         equity=100_000)
+    assert decision.allowed is False
+    assert "stop_too_tight_at_live_price" in decision.reason
+
+
+def test_live_gate_replays_lly_2026_10_20(monkeypatch):
+    # Real numbers: signal close 1299.64, stop 1295.09 (0.35% — passed
+    # the qualifier), filled at 1296.92 (0.14%) and stopped out at -1.28R.
+    lly = dict(_setup_result(), symbol="LLY", entry=1299.64, stop=1295.09,
+               tp1=1304.19, tp2=1308.74)
+    _live_trade(monkeypatch, 1296.92)
+    decision = check_pre_execution_gates(FakeClient(), lly, equity=100_000)
+    assert decision.allowed is False
+    assert "stop_too_tight_at_live_price_0.14pct" in decision.reason
+    # Had price held at the signal close, the trade would have gone ahead.
+    _live_trade(monkeypatch, 1299.64)
+    assert check_pre_execution_gates(FakeClient(), lly,
+                                     equity=100_000).allowed is True
+
+
+def test_live_gate_fails_open_on_stale_tape(monkeypatch):
+    # A trade older than the freshness window is not a live price — fall
+    # back to the signal geometry (the pre-gate behaviour).
+    _live_trade(monkeypatch, 99.20, age_sec=600)
+    decision = check_pre_execution_gates(FakeClient(), _setup_result(),
+                                         equity=100_000)
+    assert decision.allowed is True
+
+
+def test_live_gate_fails_open_when_trade_fetch_errors(monkeypatch):
+    import src.day_data as day_data_mod
+
+    def _boom(symbol):
+        raise RuntimeError("feed down")
+    monkeypatch.setattr(day_data_mod, "get_stock_latest_trade", _boom)
+    decision = check_pre_execution_gates(FakeClient(), _setup_result(),
+                                         equity=100_000)
+    assert decision.allowed is True
+
+
 # ---------------------------------------------------------------------------
 # _wait_for_fill status parsing
 # ---------------------------------------------------------------------------

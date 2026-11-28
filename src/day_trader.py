@@ -472,6 +472,58 @@ def _gate_spread(symbol: str) -> Optional[SkipDecision]:
     )
 
 
+def _gate_live_stop_distance(setup_result: dict) -> Optional[SkipDecision]:
+    """Re-check the 0.3% stop-distance floor against the LIVE price just
+    before the market entry.
+
+    The qualifier and the sizing gate measure the stop distance from the
+    signal bar's close, but the market order fills about a minute later.
+    When price drifts toward the stop in that minute the stop (which stays
+    put) ends up inside normal noise. Live: LLY 2026-10-20 (0.35% at the
+    signal, 0.14% at the fill), AAPL short 2026-11-24 (0.39% -> 0.21%),
+    NVDA 2026-11-04, TSLA 2026-10-28 — four of the five trades whose fill
+    drifted under the floor lost (-3.6R together), three of them full
+    stop-outs.
+
+    Price source: the latest IEX trade (real executions, unlike the
+    artifact-prone IEX quotes). Fails OPEN when it is unavailable, zero or
+    stale: the signal geometry was already validated, so that is exactly
+    the pre-gate behaviour, never worse.
+    """
+    symbol = setup_result["symbol"]
+    stop = float(setup_result["stop"])
+    is_short = setup_result.get("direction", "long") == "short"
+    try:
+        from src.day_data import get_stock_latest_trade
+        trade = get_stock_latest_trade(symbol)
+        price = float(getattr(trade, "price", 0) or 0)
+        trade_ts = getattr(trade, "timestamp", None)
+    except Exception as exc:
+        print(f"[day_trader] live stop-distance gate: trade fetch failed for "
+              f"{symbol}: {exc} — passing on signal geometry", file=sys.stderr)
+        return None
+    if price <= 0:
+        return None
+    if trade_ts is not None:
+        if trade_ts.tzinfo is None:
+            trade_ts = trade_ts.replace(tzinfo=timezone.utc)
+        age_sec = (datetime.now(timezone.utc) - trade_ts).total_seconds()
+        if age_sec > _SPREAD_TRADE_FRESH_SEC:
+            print(f"[day_trader] live stop-distance gate: {symbol} last trade "
+                  f"{age_sec:.0f}s old — passing on signal geometry",
+                  file=sys.stderr)
+            return None
+    dist = (stop - price) / price if is_short else (price - stop) / price
+    if dist < _MIN_STOP_DIST_PCT:
+        return SkipDecision(
+            False,
+            f"stop_too_tight_at_live_price_{dist * 100:.2f}pct_under_"
+            f"{_MIN_STOP_DIST_PCT * 100:.1f}pct (live {price:.2f}, stop "
+            f"{stop:.2f}, signal {float(setup_result['entry']):.2f})",
+        )
+    return None
+
+
 def _gate_expectancy_warning(lifecycle_stats: dict | None) -> Optional[SkipDecision]:
     """Refuse new entries when the lifecycle expectancy_warning is active,
     unless the user has explicitly overridden via env var.
@@ -597,6 +649,12 @@ def check_pre_execution_gates(
     spread_skip = _gate_spread(setup_result["symbol"])
     if spread_skip is not None:
         return spread_skip
+
+    # Live stop-distance re-check — LAST, right before the market entry,
+    # so the price it sees is as close to the fill as possible.
+    live_skip = _gate_live_stop_distance(setup_result)
+    if live_skip is not None:
+        return live_skip
 
     return SkipDecision(True, "")
 
