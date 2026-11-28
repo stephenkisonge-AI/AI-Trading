@@ -1,0 +1,169 @@
+{
+ "start": "2024-01-01 00:00:00+00:00",
+ "end": "2026-11-28 00:00:00+00:00",
+ "symbols": [
+  "LTC/USD",
+  "PEPE/USD",
+  "SHIB/USD",
+  "ONDO/USD",
+  "POL/USD",
+  "RENDER/USD"
+ ],
+ "setup": "B",
+ "stop_atr_floor": null,
+ "regime_exits": [
+  "label"
+ ],
+ "per_symbol": {
+  "LTC/USD": {
+   "scans": 6373,
+   "exact": {
+    "signals": 3,
+    "summary": {
+     "n": 1,
+     "n_truncated": 0,
+     "win_rate": 1.0,
+     "mean_r_net": 0.5111760227917402,
+     "mean_r_gross": 0.7500000000000023,
+     "total_r_net": 0.5111760227917402,
+     "best_r": 0.5111760227917402,
+     "worst_r": 0.5111760227917402,
+     "expectancy_complete_only": 0.5111760227917402,
+     "exit_mix": {
+      "tp1": 1,
+      "stop": 1
+     }
+    },
+    "trades": [
+     {
+      "symbol": "LTC/USD",
+      "variant": "exact",
+      "signal_ts": "2026-09-25 20:00:00+00:00",
+      "entry": 71.0065,
+      "stop0": 69.50815,
+      "atr0": 2.5077575257398963,
+      "tp1": 73.25402500000001,
+      "tp2": 75.50155000000001,
+      "tranches": [
+       [
+        0.5,
+        73.25402500000001,
+        "2026-09-26 07:00:00+00:00",
+        "tp1"
+       ],
+       [
+        0.5,
+        71.0065,
+        "2026-09-26 20:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [
+       [
+        "breakeven",
+        "2026-09-26 07:00:00+00:00"
+       ]
+      ],
+      "stop_hits": [
+       {
+        "symbol": "LTC/USD",
+        "bar_ts": "2026-09-26 20:00:00+00:00",
+        "stop": 71.0065,
+        "frac": 0.5,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2026-09-26 20:00:00+00:00",
+      "truncated": false,
+      "r_gross": 0.75,
+      "r_net": 0.5112
+     }
+    ]
+   }
+  },
+  "PEPE/USD": {
+   "scans": 2809,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  },
+  "SHIB/USD": {
+   "scans": 6373,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  },
+  "ONDO/USD": {
+   "scans": 505,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  },
+  "POL/USD": {
+   "scans": 493,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  },
+  "RENDER/USD": {
+   "scans": 493,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  }
+ },
+ "combined": {
+  "exact": {
+   "n": 1,
+   "n_truncated": 0,
+   "win_rate": 1.0,
+   "mean_r_net": 0.5111760227917402,
+   "mean_r_gross": 0.7500000000000023,
+   "total_r_net": 0.5111760227917402,
+   "best_r": 0.5111760227917402,
+   "worst_r": 0.5111760227917402,
+   "expectancy_complete_only": 0.5111760227917402,
+   "exit_mix": {
+    "tp1": 1,
+    "stop": 1
+   }
+  }
+ },
+ "signal_counts": {
+  "exact": 3,
+  "window": 0,
+  "window_only": 0,
+  "scans": 17046
+ },
+ "stop_hits": [
+  {
+   "symbol": "LTC/USD",
+   "bar_ts": "2026-09-26 20:00:00+00:00",
+   "stop": 71.0065,
+   "frac": 0.5,
+   "gap_open": false,
+   "variant": "exact"
+  }
+ ]
+}

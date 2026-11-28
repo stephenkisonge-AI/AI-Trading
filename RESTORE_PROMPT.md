@@ -35,7 +35,7 @@ Two automated trading strands sharing ONE Alpaca **paper** account
 
 1. **Crypto swing** (`src/watcher.py` entry scan, `src/swing_manager.py`
    position management, `src/swing_exits.py` + `src/execution.py` orders) —
-   BTC/ETH/SOL/LINK/AVAX/DOGE/UNI/XTZ (`src/universe.py`), 4H/daily regime,
+   BTC/ETH/SOL/LINK/AVAX/DOGE/UNI/XTZ/LTC (`src/universe.py`), 4H/daily regime,
    long-only, Setup B (breakout-retest) only — Setup A is retired from live
    scanning. `watcher.yml` scans every 4h at :17 UTC; `swing-manager.yml`
    manages open positions every ~20 min. Auto-executes on paper behind
@@ -174,7 +174,16 @@ state calendars.
 10. **Local MCP server (optional — for inspecting the account from a Claude
     session; the trading strands do not depend on it).** The local Alpaca MCP
     server setup is described in `Alpaca MCP Sever and Trading prompt.md`
-    and `scripts/start-alpaca-mcp.ps1`. Important known trap (from memory):
+    and `scripts/start-alpaca-mcp.ps1`. Since 2026-11-28 the launcher
+    expects a PERSISTENT install of the pinned version —
+    `uv tool install alpaca-mcp-server==2.4.1` — and falls back to a much
+    slower `uvx` start without it (that fallback reinstalled ~69 packages
+    on a cold start and blew Claude Code's 30s connect timeout). Register
+    with `claude mcp add alpaca -s local -- powershell -NoProfile
+    -ExecutionPolicy Bypass -Command "& 'C:\Users\StephenAI\AI
+    Trading\scripts\start-alpaca-mcp.ps1'"`, and give the slow first
+    start headroom with `"env": {"MCP_TIMEOUT": "90000"}` in
+    `.claude/settings.local.json`. Important known trap (from memory):
     NEVER register it via `powershell -File <path with spaces>` — it breaks
     silently; use the direct executable or `-Command "& '<path>'"`. If it
     times out at session start, `/mcp` reconnects it.

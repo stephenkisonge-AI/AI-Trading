@@ -1,0 +1,168 @@
+{
+ "start": "2024-01-01 00:00:00+00:00",
+ "end": "2026-11-28 00:00:00+00:00",
+ "sensitivity": {
+  "exact": {
+   "conservative": {
+    "n": 1,
+    "n_truncated": 0,
+    "win_rate": 1.0,
+    "mean_r_net": 0.5111760227917402,
+    "mean_r_gross": 0.7500000000000023,
+    "total_r_net": 0.5111760227917402,
+    "best_r": 0.5111760227917402,
+    "worst_r": 0.5111760227917402,
+    "expectancy_complete_only": 0.5111760227917402,
+    "exit_mix": {
+     "tp1": 1,
+     "stop": 1
+    }
+   },
+   "optimistic": {
+    "n": 1,
+    "n_truncated": 0,
+    "win_rate": 1.0,
+    "mean_r_net": 0.5111760227917402,
+    "mean_r_gross": 0.7500000000000023,
+    "total_r_net": 0.5111760227917402,
+    "best_r": 0.5111760227917402,
+    "worst_r": 0.5111760227917402,
+    "expectancy_complete_only": 0.5111760227917402,
+    "exit_mix": {
+     "tp1": 1,
+     "stop": 1
+    }
+   }
+  },
+  "window": {
+   "conservative": {
+    "n": 0
+   },
+   "optimistic": {
+    "n": 0
+   }
+  }
+ },
+ "fee_rows": [
+  {
+   "variant": "exact",
+   "model": "conservative",
+   "symbol": "LTC/USD",
+   "signal_ts": "2026-09-25 20:00:00+00:00",
+   "stop_distance_pct": 2.1101589291121265,
+   "r_gross": 0.75,
+   "r_net": 0.511,
+   "fee_drag_r": 0.239,
+   "exits": [
+    "tp1",
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "optimistic",
+   "symbol": "LTC/USD",
+   "signal_ts": "2026-09-25 20:00:00+00:00",
+   "stop_distance_pct": 2.1101589291121265,
+   "r_gross": 0.75,
+   "r_net": 0.511,
+   "fee_drag_r": 0.239,
+   "exits": [
+    "tp1",
+    "stop"
+   ]
+  }
+ ],
+ "regimes": {
+  "BTC/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 659,
+    "BREAKDOWN": 63,
+    "BEARISH": 292,
+    "IMPROVING_NEUTRAL": 49
+   },
+   "setup_a_eligible_pct": 66.60395108184383,
+   "setup_b_eligible_pct": 61.994355597365946
+  },
+  "ETH/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 455,
+    "BREAKDOWN": 82,
+    "BEARISH": 451,
+    "IMPROVING_NEUTRAL": 75
+   },
+   "setup_a_eligible_pct": 49.858889934148635,
+   "setup_b_eligible_pct": 42.80338664158043
+  },
+  "SOL/USD": {
+   "days": 1063,
+   "counts": {
+    "INSUFFICIENT": 239,
+    "BULLISH": 323,
+    "BREAKDOWN": 70,
+    "BEARISH": 378,
+    "IMPROVING_NEUTRAL": 53
+   },
+   "setup_a_eligible_pct": 35.37158984007526,
+   "setup_b_eligible_pct": 30.385700846660395
+  },
+  "LINK/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 367,
+    "BREAKDOWN": 124,
+    "BEARISH": 510,
+    "IMPROVING_NEUTRAL": 62
+   },
+   "setup_a_eligible_pct": 40.35747883349012,
+   "setup_b_eligible_pct": 34.52492944496707
+  },
+  "AVAX/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 287,
+    "BREAKDOWN": 88,
+    "BEARISH": 647,
+    "IMPROVING_NEUTRAL": 41
+   },
+   "setup_a_eligible_pct": 30.856067732831608,
+   "setup_b_eligible_pct": 26.999059266227658
+  },
+  "DOGE/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 326,
+    "BREAKDOWN": 88,
+    "BEARISH": 575,
+    "IMPROVING_NEUTRAL": 74
+   },
+   "setup_a_eligible_pct": 37.62935089369709,
+   "setup_b_eligible_pct": 30.667920978363124
+  },
+  "UNI/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 355,
+    "BREAKDOWN": 129,
+    "BEARISH": 507,
+    "IMPROVING_NEUTRAL": 72
+   },
+   "setup_a_eligible_pct": 40.169332079021636,
+   "setup_b_eligible_pct": 33.39604891815616
+  },
+  "XTZ/USD": {
+   "days": 1063,
+   "counts": {
+    "INSUFFICIENT": 64,
+    "BULLISH": 133,
+    "BREAKDOWN": 107,
+    "BEARISH": 688,
+    "IMPROVING_NEUTRAL": 71
+   },
+   "setup_a_eligible_pct": 19.19096895578551,
+   "setup_b_eligible_pct": 12.51175917215428
+  }
+ }
+}

@@ -1,0 +1,450 @@
+{
+ "start": "2024-01-01 00:00:00+00:00",
+ "end": "2026-11-28 00:00:00+00:00",
+ "symbols": [
+  "CRV/USD",
+  "DOT/USD",
+  "GRT/USD",
+  "FIL/USD",
+  "HYPE/USD",
+  "LDO/USD"
+ ],
+ "setup": "B",
+ "stop_atr_floor": null,
+ "regime_exits": [
+  "label"
+ ],
+ "per_symbol": {
+  "CRV/USD": {
+   "scans": 5989,
+   "exact": {
+    "signals": 6,
+    "summary": {
+     "n": 3,
+     "n_truncated": 0,
+     "win_rate": 0.6666666666666666,
+     "mean_r_net": -0.012025476252689979,
+     "mean_r_gross": 0.16666666666666632,
+     "total_r_net": -0.036076428758069934,
+     "best_r": 0.5974176249747655,
+     "worst_r": -1.2015105395425172,
+     "expectancy_complete_only": -0.012025476252689979,
+     "exit_mix": {
+      "tp1": 2,
+      "stop": 3
+     }
+    },
+    "trades": [
+     {
+      "symbol": "CRV/USD",
+      "variant": "exact",
+      "signal_ts": "2024-12-24 12:00:00+00:00",
+      "entry": 0.97045,
+      "stop0": 0.9382535,
+      "atr0": 0.06380570137571243,
+      "tp1": 1.0187447500000002,
+      "tp2": 1.0670395000000004,
+      "tranches": [
+       [
+        0.5,
+        1.0187447500000002,
+        "2024-12-24 17:00:00+00:00",
+        "tp1"
+       ],
+       [
+        0.5,
+        0.97045,
+        "2024-12-26 06:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [
+       [
+        "breakeven",
+        "2024-12-24 17:00:00+00:00"
+       ]
+      ],
+      "stop_hits": [
+       {
+        "symbol": "CRV/USD",
+        "bar_ts": "2024-12-26 06:00:00+00:00",
+        "stop": 0.97045,
+        "frac": 0.5,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2024-12-26 06:00:00+00:00",
+      "truncated": false,
+      "r_gross": 0.75,
+      "r_net": 0.5974
+     },
+     {
+      "symbol": "CRV/USD",
+      "variant": "exact",
+      "signal_ts": "2025-01-30 16:00:00+00:00",
+      "entry": 0.7955595,
+      "stop0": 0.7760615,
+      "atr0": 0.035726125343560566,
+      "tp1": 0.8248065,
+      "tp2": 0.8540535,
+      "tranches": [
+       [
+        1.0,
+        0.7760615,
+        "2025-01-30 20:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "CRV/USD",
+        "bar_ts": "2025-01-30 20:00:00+00:00",
+        "stop": 0.7760615,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2025-01-30 20:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.2015
+     },
+     {
+      "symbol": "CRV/USD",
+      "variant": "exact",
+      "signal_ts": "2025-07-26 20:00:00+00:00",
+      "entry": 1.07885,
+      "stop0": 1.0489,
+      "atr0": 0.054768722177340426,
+      "tp1": 1.1237750000000002,
+      "tp2": 1.1687000000000005,
+      "tranches": [
+       [
+        0.5,
+        1.1237750000000002,
+        "2025-07-26 21:00:00+00:00",
+        "tp1"
+       ],
+       [
+        0.5,
+        1.07885,
+        "2025-07-27 08:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [
+       [
+        "breakeven",
+        "2025-07-26 21:00:00+00:00"
+       ]
+      ],
+      "stop_hits": [
+       {
+        "symbol": "CRV/USD",
+        "bar_ts": "2025-07-27 08:00:00+00:00",
+        "stop": 1.07885,
+        "frac": 0.5,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2025-07-27 08:00:00+00:00",
+      "truncated": false,
+      "r_gross": 0.75,
+      "r_net": 0.568
+     }
+    ]
+   }
+  },
+  "DOT/USD": {
+   "scans": 5989,
+   "exact": {
+    "signals": 1,
+    "summary": {
+     "n": 1,
+     "n_truncated": 0,
+     "win_rate": 0.0,
+     "mean_r_net": -1.2328507574279954,
+     "mean_r_gross": -1.0,
+     "total_r_net": -1.2328507574279954,
+     "best_r": -1.2328507574279954,
+     "worst_r": -1.2328507574279954,
+     "expectancy_complete_only": -1.2328507574279954,
+     "exit_mix": {
+      "stop": 1
+     }
+    },
+    "trades": [
+     {
+      "symbol": "DOT/USD",
+      "variant": "exact",
+      "signal_ts": "2024-05-17 16:00:00+00:00",
+      "entry": 7.23986,
+      "stop0": 7.08605,
+      "atr0": 0.1364134193978345,
+      "tp1": 7.470575,
+      "tp2": 7.70129,
+      "tranches": [
+       [
+        1.0,
+        7.08605,
+        "2024-05-18 13:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "DOT/USD",
+        "bar_ts": "2024-05-18 13:00:00+00:00",
+        "stop": 7.08605,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2024-05-18 13:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.2329
+     }
+    ]
+   }
+  },
+  "GRT/USD": {
+   "scans": 6373,
+   "exact": {
+    "signals": 3,
+    "summary": {
+     "n": 3,
+     "n_truncated": 0,
+     "win_rate": 0.0,
+     "mean_r_net": -1.2314527121587127,
+     "mean_r_gross": -1.0,
+     "total_r_net": -3.694358136476138,
+     "best_r": -1.2276362604087805,
+     "worst_r": -1.236903080872915,
+     "expectancy_complete_only": -1.2314527121587127,
+     "exit_mix": {
+      "stop": 3
+     }
+    },
+    "trades": [
+     {
+      "symbol": "GRT/USD",
+      "variant": "exact",
+      "signal_ts": "2024-01-11 12:00:00+00:00",
+      "entry": 0.186495,
+      "stop0": 0.1826,
+      "atr0": 0.0077417543454586365,
+      "tp1": 0.19233749999999997,
+      "tp2": 0.19817999999999994,
+      "tranches": [
+       [
+        1.0,
+        0.1826,
+        "2024-01-11 16:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "GRT/USD",
+        "bar_ts": "2024-01-11 16:00:00+00:00",
+        "stop": 0.1826,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2024-01-11 16:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.2369
+     },
+     {
+      "symbol": "GRT/USD",
+      "variant": "exact",
+      "signal_ts": "2024-03-25 20:00:00+00:00",
+      "entry": 0.4080215,
+      "stop0": 0.39924,
+      "atr0": 0.012505171491594068,
+      "tp1": 0.42119375,
+      "tp2": 0.434366,
+      "tranches": [
+       [
+        1.0,
+        0.39924,
+        "2024-03-26 14:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "GRT/USD",
+        "bar_ts": "2024-03-26 14:00:00+00:00",
+        "stop": 0.39924,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2024-03-26 14:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.2298
+     },
+     {
+      "symbol": "GRT/USD",
+      "variant": "exact",
+      "signal_ts": "2024-05-15 20:00:00+00:00",
+      "entry": 0.30401,
+      "stop0": 0.297405,
+      "atr0": 0.01018648113705811,
+      "tp1": 0.31391750000000007,
+      "tp2": 0.3238250000000001,
+      "tranches": [
+       [
+        1.0,
+        0.297405,
+        "2024-05-16 13:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "GRT/USD",
+        "bar_ts": "2024-05-16 13:00:00+00:00",
+        "stop": 0.297405,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2024-05-16 13:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.2276
+     }
+    ]
+   }
+  },
+  "FIL/USD": {
+   "scans": 511,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  },
+  "HYPE/USD": {
+   "scans": 505,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  },
+  "LDO/USD": {
+   "scans": 505,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  }
+ },
+ "combined": {
+  "exact": {
+   "n": 7,
+   "n_truncated": 0,
+   "win_rate": 0.2857142857142857,
+   "mean_r_net": -0.7090407603803148,
+   "mean_r_gross": -0.5000000000000001,
+   "total_r_net": -4.963285322662204,
+   "best_r": 0.5974176249747655,
+   "worst_r": -1.236903080872915,
+   "expectancy_complete_only": -0.7090407603803148,
+   "exit_mix": {
+    "tp1": 2,
+    "stop": 7
+   }
+  }
+ },
+ "signal_counts": {
+  "exact": 10,
+  "window": 0,
+  "window_only": 0,
+  "scans": 19872
+ },
+ "stop_hits": [
+  {
+   "symbol": "CRV/USD",
+   "bar_ts": "2024-12-26 06:00:00+00:00",
+   "stop": 0.97045,
+   "frac": 0.5,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "CRV/USD",
+   "bar_ts": "2025-01-30 20:00:00+00:00",
+   "stop": 0.7760615,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "CRV/USD",
+   "bar_ts": "2025-07-27 08:00:00+00:00",
+   "stop": 1.07885,
+   "frac": 0.5,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "DOT/USD",
+   "bar_ts": "2024-05-18 13:00:00+00:00",
+   "stop": 7.08605,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "GRT/USD",
+   "bar_ts": "2024-01-11 16:00:00+00:00",
+   "stop": 0.1826,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "GRT/USD",
+   "bar_ts": "2024-03-26 14:00:00+00:00",
+   "stop": 0.39924,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "GRT/USD",
+   "bar_ts": "2024-05-16 13:00:00+00:00",
+   "stop": 0.297405,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  }
+ ]
+}

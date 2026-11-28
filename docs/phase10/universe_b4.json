@@ -1,0 +1,250 @@
+{
+ "start": "2024-01-01 00:00:00+00:00",
+ "end": "2026-11-28 00:00:00+00:00",
+ "symbols": [
+  "SUSHI/USD",
+  "TRUMP/USD",
+  "YFI/USD",
+  "BAT/USD",
+  "WIF/USD",
+  "SKY/USD"
+ ],
+ "setup": "B",
+ "stop_atr_floor": null,
+ "regime_exits": [
+  "label"
+ ],
+ "per_symbol": {
+  "SUSHI/USD": {
+   "scans": 6373,
+   "exact": {
+    "signals": 1,
+    "summary": {
+     "n": 1,
+     "n_truncated": 0,
+     "win_rate": 0.0,
+     "mean_r_net": -1.2344424964936889,
+     "mean_r_gross": -1.0,
+     "total_r_net": -1.2344424964936889,
+     "best_r": -1.2344424964936889,
+     "worst_r": -1.2344424964936889,
+     "expectancy_complete_only": -1.2344424964936889,
+     "exit_mix": {
+      "stop": 1
+     }
+    },
+    "trades": [
+     {
+      "symbol": "SUSHI/USD",
+      "variant": "exact",
+      "signal_ts": "2024-12-24 20:00:00+00:00",
+      "entry": 1.6894,
+      "stop0": 1.65375,
+      "atr0": 0.08857280458974857,
+      "tp1": 1.742875,
+      "tp2": 1.79635,
+      "tranches": [
+       [
+        1.0,
+        1.65375,
+        "2024-12-24 22:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "SUSHI/USD",
+        "bar_ts": "2024-12-24 22:00:00+00:00",
+        "stop": 1.65375,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2024-12-24 22:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.2344
+     }
+    ]
+   }
+  },
+  "TRUMP/USD": {
+   "scans": 2851,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  },
+  "YFI/USD": {
+   "scans": 6373,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  },
+  "BAT/USD": {
+   "scans": 6373,
+   "exact": {
+    "signals": 2,
+    "summary": {
+     "n": 2,
+     "n_truncated": 0,
+     "win_rate": 0.0,
+     "mean_r_net": -1.1252594739445592,
+     "mean_r_gross": -1.0,
+     "total_r_net": -2.2505189478891183,
+     "best_r": -1.1218678477871222,
+     "worst_r": -1.128651100101996,
+     "expectancy_complete_only": -1.1252594739445592,
+     "exit_mix": {
+      "stop": 2
+     }
+    },
+    "trades": [
+     {
+      "symbol": "BAT/USD",
+      "variant": "exact",
+      "signal_ts": "2024-12-04 12:00:00+00:00",
+      "entry": 0.360036,
+      "stop0": 0.34631,
+      "atr0": 0.025198408540500417,
+      "tp1": 0.38062500000000005,
+      "tp2": 0.40121400000000007,
+      "tranches": [
+       [
+        1.0,
+        0.34631,
+        "2024-12-04 16:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "BAT/USD",
+        "bar_ts": "2024-12-04 16:00:00+00:00",
+        "stop": 0.34631,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2024-12-04 16:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.1287
+     },
+     {
+      "symbol": "BAT/USD",
+      "variant": "exact",
+      "signal_ts": "2024-12-04 20:00:00+00:00",
+      "entry": 0.360816,
+      "stop0": 0.34631,
+      "atr0": 0.026230314666169922,
+      "tp1": 0.38257500000000005,
+      "tp2": 0.4043340000000001,
+      "tranches": [
+       [
+        1.0,
+        0.34631,
+        "2024-12-04 23:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "BAT/USD",
+        "bar_ts": "2024-12-04 23:00:00+00:00",
+        "stop": 0.34631,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2024-12-04 23:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.1219
+     }
+    ]
+   }
+  },
+  "WIF/USD": {
+   "scans": 493,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  },
+  "SKY/USD": {
+   "scans": 1363,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  }
+ },
+ "combined": {
+  "exact": {
+   "n": 3,
+   "n_truncated": 0,
+   "win_rate": 0.0,
+   "mean_r_net": -1.161653814794269,
+   "mean_r_gross": -1.0,
+   "total_r_net": -3.484961444382807,
+   "best_r": -1.1218678477871222,
+   "worst_r": -1.2344424964936889,
+   "expectancy_complete_only": -1.161653814794269,
+   "exit_mix": {
+    "stop": 3
+   }
+  }
+ },
+ "signal_counts": {
+  "exact": 3,
+  "window": 0,
+  "window_only": 0,
+  "scans": 23826
+ },
+ "stop_hits": [
+  {
+   "symbol": "SUSHI/USD",
+   "bar_ts": "2024-12-24 22:00:00+00:00",
+   "stop": 1.65375,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "BAT/USD",
+   "bar_ts": "2024-12-04 16:00:00+00:00",
+   "stop": 0.34631,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "BAT/USD",
+   "bar_ts": "2024-12-04 23:00:00+00:00",
+   "stop": 0.34631,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  }
+ ]
+}

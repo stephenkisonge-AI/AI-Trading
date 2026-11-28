@@ -1,0 +1,326 @@
+{
+ "start": "2024-01-01 00:00:00+00:00",
+ "end": "2026-11-28 00:00:00+00:00",
+ "sensitivity": {
+  "exact": {
+   "conservative": {
+    "n": 7,
+    "n_truncated": 0,
+    "win_rate": 0.2857142857142857,
+    "mean_r_net": -0.7090407603803148,
+    "mean_r_gross": -0.5000000000000001,
+    "total_r_net": -4.963285322662204,
+    "best_r": 0.5974176249747655,
+    "worst_r": -1.236903080872915,
+    "expectancy_complete_only": -0.7090407603803148,
+    "exit_mix": {
+     "tp1": 2,
+     "stop": 7
+    }
+   },
+   "optimistic": {
+    "n": 7,
+    "n_truncated": 0,
+    "win_rate": 0.2857142857142857,
+    "mean_r_net": -0.7090407603803148,
+    "mean_r_gross": -0.5000000000000001,
+    "total_r_net": -4.963285322662204,
+    "best_r": 0.5974176249747655,
+    "worst_r": -1.236903080872915,
+    "expectancy_complete_only": -0.7090407603803148,
+    "exit_mix": {
+     "tp1": 2,
+     "stop": 7
+    }
+   }
+  },
+  "window": {
+   "conservative": {
+    "n": 0
+   },
+   "optimistic": {
+    "n": 0
+   }
+  }
+ },
+ "fee_rows": [
+  {
+   "variant": "exact",
+   "model": "conservative",
+   "symbol": "CRV/USD",
+   "signal_ts": "2024-12-24 12:00:00+00:00",
+   "stop_distance_pct": 3.317687670668254,
+   "r_gross": 0.75,
+   "r_net": 0.597,
+   "fee_drag_r": 0.153,
+   "exits": [
+    "tp1",
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "conservative",
+   "symbol": "CRV/USD",
+   "signal_ts": "2025-01-30 16:00:00+00:00",
+   "stop_distance_pct": 2.4508537702082642,
+   "r_gross": -1.0,
+   "r_net": -1.202,
+   "fee_drag_r": 0.202,
+   "exits": [
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "conservative",
+   "symbol": "CRV/USD",
+   "signal_ts": "2025-07-26 20:00:00+00:00",
+   "stop_distance_pct": 2.7761041850118313,
+   "r_gross": 0.75,
+   "r_net": 0.568,
+   "fee_drag_r": 0.182,
+   "exits": [
+    "tp1",
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "conservative",
+   "symbol": "DOT/USD",
+   "signal_ts": "2024-05-17 16:00:00+00:00",
+   "stop_distance_pct": 2.12448859508333,
+   "r_gross": -1.0,
+   "r_net": -1.233,
+   "fee_drag_r": 0.233,
+   "exits": [
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "conservative",
+   "symbol": "GRT/USD",
+   "signal_ts": "2024-01-11 12:00:00+00:00",
+   "stop_distance_pct": 2.0885278425694964,
+   "r_gross": -1.0,
+   "r_net": -1.237,
+   "fee_drag_r": 0.237,
+   "exits": [
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "conservative",
+   "symbol": "GRT/USD",
+   "signal_ts": "2024-03-25 20:00:00+00:00",
+   "stop_distance_pct": 2.1522150180811543,
+   "r_gross": -1.0,
+   "r_net": -1.23,
+   "fee_drag_r": 0.23,
+   "exits": [
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "conservative",
+   "symbol": "GRT/USD",
+   "signal_ts": "2024-05-15 20:00:00+00:00",
+   "stop_distance_pct": 2.1726259004638098,
+   "r_gross": -1.0,
+   "r_net": -1.228,
+   "fee_drag_r": 0.228,
+   "exits": [
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "optimistic",
+   "symbol": "CRV/USD",
+   "signal_ts": "2024-12-24 12:00:00+00:00",
+   "stop_distance_pct": 3.317687670668254,
+   "r_gross": 0.75,
+   "r_net": 0.597,
+   "fee_drag_r": 0.153,
+   "exits": [
+    "tp1",
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "optimistic",
+   "symbol": "CRV/USD",
+   "signal_ts": "2025-01-30 16:00:00+00:00",
+   "stop_distance_pct": 2.4508537702082642,
+   "r_gross": -1.0,
+   "r_net": -1.202,
+   "fee_drag_r": 0.202,
+   "exits": [
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "optimistic",
+   "symbol": "CRV/USD",
+   "signal_ts": "2025-07-26 20:00:00+00:00",
+   "stop_distance_pct": 2.7761041850118313,
+   "r_gross": 0.75,
+   "r_net": 0.568,
+   "fee_drag_r": 0.182,
+   "exits": [
+    "tp1",
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "optimistic",
+   "symbol": "DOT/USD",
+   "signal_ts": "2024-05-17 16:00:00+00:00",
+   "stop_distance_pct": 2.12448859508333,
+   "r_gross": -1.0,
+   "r_net": -1.233,
+   "fee_drag_r": 0.233,
+   "exits": [
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "optimistic",
+   "symbol": "GRT/USD",
+   "signal_ts": "2024-01-11 12:00:00+00:00",
+   "stop_distance_pct": 2.0885278425694964,
+   "r_gross": -1.0,
+   "r_net": -1.237,
+   "fee_drag_r": 0.237,
+   "exits": [
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "optimistic",
+   "symbol": "GRT/USD",
+   "signal_ts": "2024-03-25 20:00:00+00:00",
+   "stop_distance_pct": 2.1522150180811543,
+   "r_gross": -1.0,
+   "r_net": -1.23,
+   "fee_drag_r": 0.23,
+   "exits": [
+    "stop"
+   ]
+  },
+  {
+   "variant": "exact",
+   "model": "optimistic",
+   "symbol": "GRT/USD",
+   "signal_ts": "2024-05-15 20:00:00+00:00",
+   "stop_distance_pct": 2.1726259004638098,
+   "r_gross": -1.0,
+   "r_net": -1.228,
+   "fee_drag_r": 0.228,
+   "exits": [
+    "stop"
+   ]
+  }
+ ],
+ "regimes": {
+  "BTC/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 659,
+    "BREAKDOWN": 63,
+    "BEARISH": 292,
+    "IMPROVING_NEUTRAL": 49
+   },
+   "setup_a_eligible_pct": 66.60395108184383,
+   "setup_b_eligible_pct": 61.994355597365946
+  },
+  "ETH/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 455,
+    "BREAKDOWN": 82,
+    "BEARISH": 451,
+    "IMPROVING_NEUTRAL": 75
+   },
+   "setup_a_eligible_pct": 49.858889934148635,
+   "setup_b_eligible_pct": 42.80338664158043
+  },
+  "SOL/USD": {
+   "days": 1063,
+   "counts": {
+    "INSUFFICIENT": 239,
+    "BULLISH": 323,
+    "BREAKDOWN": 70,
+    "BEARISH": 378,
+    "IMPROVING_NEUTRAL": 53
+   },
+   "setup_a_eligible_pct": 35.37158984007526,
+   "setup_b_eligible_pct": 30.385700846660395
+  },
+  "LINK/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 367,
+    "BREAKDOWN": 124,
+    "BEARISH": 510,
+    "IMPROVING_NEUTRAL": 62
+   },
+   "setup_a_eligible_pct": 40.35747883349012,
+   "setup_b_eligible_pct": 34.52492944496707
+  },
+  "AVAX/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 287,
+    "BREAKDOWN": 88,
+    "BEARISH": 647,
+    "IMPROVING_NEUTRAL": 41
+   },
+   "setup_a_eligible_pct": 30.856067732831608,
+   "setup_b_eligible_pct": 26.999059266227658
+  },
+  "DOGE/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 326,
+    "BREAKDOWN": 88,
+    "BEARISH": 575,
+    "IMPROVING_NEUTRAL": 74
+   },
+   "setup_a_eligible_pct": 37.62935089369709,
+   "setup_b_eligible_pct": 30.667920978363124
+  },
+  "UNI/USD": {
+   "days": 1063,
+   "counts": {
+    "BULLISH": 355,
+    "BREAKDOWN": 129,
+    "BEARISH": 507,
+    "IMPROVING_NEUTRAL": 72
+   },
+   "setup_a_eligible_pct": 40.169332079021636,
+   "setup_b_eligible_pct": 33.39604891815616
+  },
+  "XTZ/USD": {
+   "days": 1063,
+   "counts": {
+    "INSUFFICIENT": 64,
+    "BULLISH": 133,
+    "BREAKDOWN": 107,
+    "BEARISH": 688,
+    "IMPROVING_NEUTRAL": 71
+   },
+   "setup_a_eligible_pct": 19.19096895578551,
+   "setup_b_eligible_pct": 12.51175917215428
+  }
+ }
+}

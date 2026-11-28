@@ -66,6 +66,9 @@ Trade only these pairs. Add new pairs only if I approve.
    n=5, both fill bounds)
 7. **UNI/USD** — added 2026-07-19, Phase 8 replay gate (thin n)
 8. **XTZ/USD** — added 2026-07-19, Phase 8 replay gate (thin n)
+9. **LTC/USD** — added 2026-11-28, Phase 10 rescreen of all 24
+   non-universe pairs (+0.51R net at both fill bounds, n=1 — thin n;
+   the only candidate passing; docs/PHASE10_REVIEW.md)
 
 Additions happen ONLY through the replay gate: a candidate must show
 non-negative net expectancy at both fill bounds with the full
@@ -341,7 +344,7 @@ For each scan, in this order:
    missing, fix immediately and tell me.
 4. **Regime classification** — pull daily bars, compute EMAs, output the
    current regime label.
-5. **Setup scan** — for each pair in the universe (all 8 active
+5. **Setup scan** — for each pair in the universe (all 9 active
    pairs), evaluate Setup B against the full checklist (Setup A is
    retired). Tell me what you found.
 6. **Risk gate** — verify we haven't hit daily/weekly loss caps or

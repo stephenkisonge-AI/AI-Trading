@@ -47,9 +47,13 @@ STOCKS_WITH_EARNINGS: set[str] = {s for s in UNIVERSE if s not in ETFS}
 # (non-negative net expectancy at both fill bounds with the fee floor
 # active — docs/PHASE8_UNIVERSE.md). 13 other candidates failed or had
 # no signals; 11 more lack regime history and get rescreened later.
+# LTC added 2026-11-28 by the Phase 10 rescreen of all 24 non-universe
+# pairs over 2024-01-01..2026-11-28 — the only one passing the same gate
+# (+0.51R net at both bounds, n=1: thin, like UNI/XTZ were).
+# docs/PHASE10_REVIEW.md.
 CRYPTO_SYMBOLS: list[str] = [
     "BTC/USD", "ETH/USD", "SOL/USD", "LINK/USD", "AVAX/USD",
-    "DOGE/USD", "UNI/USD", "XTZ/USD",
+    "DOGE/USD", "UNI/USD", "XTZ/USD", "LTC/USD",
 ]
 
 # Alpaca returns crypto position/order symbols without the slash (BTCUSD).

@@ -1,0 +1,648 @@
+{
+ "start": "2024-01-01 00:00:00+00:00",
+ "end": "2026-11-28 00:00:00+00:00",
+ "symbols": [
+  "XRP/USD",
+  "AAVE/USD",
+  "BCH/USD",
+  "ADA/USD",
+  "ARB/USD",
+  "BONK/USD"
+ ],
+ "setup": "B",
+ "stop_atr_floor": null,
+ "regime_exits": [
+  "label"
+ ],
+ "per_symbol": {
+  "XRP/USD": {
+   "scans": 5173,
+   "exact": {
+    "signals": 14,
+    "summary": {
+     "n": 7,
+     "n_truncated": 0,
+     "win_rate": 0.42857142857142855,
+     "mean_r_net": -0.056997943881005465,
+     "mean_r_gross": 0.14309308038884597,
+     "total_r_net": -0.39898560716703824,
+     "best_r": 2.2115506962732043,
+     "worst_r": -1.2170238095238104,
+     "expectancy_complete_only": -0.056997943881005465,
+     "exit_mix": {
+      "stop": 7,
+      "tp1": 3,
+      "tp2": 2
+     }
+    },
+    "trades": [
+     {
+      "symbol": "XRP/USD",
+      "variant": "exact",
+      "signal_ts": "2024-09-30 04:00:00+00:00",
+      "entry": 0.6454,
+      "stop0": 0.6307,
+      "atr0": 0.012578414592509815,
+      "tp1": 0.6674499999999999,
+      "tp2": 0.6894999999999998,
+      "tranches": [
+       [
+        1.0,
+        0.6307,
+        "2024-09-30 10:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "XRP/USD",
+        "bar_ts": "2024-09-30 10:00:00+00:00",
+        "stop": 0.6307,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2024-09-30 10:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.217
+     },
+     {
+      "symbol": "XRP/USD",
+      "variant": "exact",
+      "signal_ts": "2025-01-02 12:00:00+00:00",
+      "entry": 2.4053,
+      "stop0": 2.3535,
+      "atr0": 0.06408626629919896,
+      "tp1": 2.483,
+      "tp2": 2.5607,
+      "tranches": [
+       [
+        0.5,
+        2.483,
+        "2025-01-04 02:00:00+00:00",
+        "tp1"
+       ],
+       [
+        0.5,
+        2.4053,
+        "2025-01-04 15:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [
+       [
+        "breakeven",
+        "2025-01-04 02:00:00+00:00"
+       ]
+      ],
+      "stop_hits": [
+       {
+        "symbol": "XRP/USD",
+        "bar_ts": "2025-01-04 15:00:00+00:00",
+        "stop": 2.4053,
+        "frac": 0.5,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2025-01-04 15:00:00+00:00",
+      "truncated": false,
+      "r_gross": 0.75,
+      "r_net": 0.516
+     },
+     {
+      "symbol": "XRP/USD",
+      "variant": "exact",
+      "signal_ts": "2025-01-14 20:00:00+00:00",
+      "entry": 2.6818,
+      "stop0": 2.6015,
+      "atr0": 0.07483619070117602,
+      "tp1": 2.80225,
+      "tp2": 2.9226999999999994,
+      "tranches": [
+       [
+        0.5,
+        2.80225,
+        "2025-01-15 02:00:00+00:00",
+        "tp1"
+       ],
+       [
+        0.25,
+        2.9226999999999994,
+        "2025-01-15 15:00:00+00:00",
+        "tp2"
+       ],
+       [
+        0.25,
+        2.965900835732283,
+        "2025-01-16 00:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [
+       [
+        "breakeven",
+        "2025-01-15 02:00:00+00:00"
+       ],
+       [
+        "runner_start",
+        "2025-01-15 15:00:00+00:00"
+       ],
+       [
+        "trail_raise",
+        "2025-01-15 15:00:00+00:00",
+        2.821783
+       ],
+       [
+        "trail_raise",
+        "2025-01-15 23:00:00+00:00",
+        2.965901
+       ]
+      ],
+      "stop_hits": [
+       {
+        "symbol": "XRP/USD",
+        "bar_ts": "2025-01-16 00:00:00+00:00",
+        "stop": 2.965900835732283,
+        "frac": 0.25,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2025-01-16 00:00:00+00:00",
+      "truncated": false,
+      "r_gross": 2.3845,
+      "r_net": 2.2116
+     },
+     {
+      "symbol": "XRP/USD",
+      "variant": "exact",
+      "signal_ts": "2025-01-18 00:00:00+00:00",
+      "entry": 3.2897,
+      "stop0": 3.2,
+      "atr0": 0.1193088937970842,
+      "tp1": 3.4242499999999993,
+      "tp2": 3.558799999999999,
+      "tranches": [
+       [
+        1.0,
+        3.2,
+        "2025-01-18 04:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "XRP/USD",
+        "bar_ts": "2025-01-18 04:00:00+00:00",
+        "stop": 3.2,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2025-01-18 04:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.1809
+     },
+     {
+      "symbol": "XRP/USD",
+      "variant": "exact",
+      "signal_ts": "2025-05-13 00:00:00+00:00",
+      "entry": 2.5451,
+      "stop0": 2.483715,
+      "atr0": 0.07577204644895992,
+      "tp1": 2.6371775,
+      "tp2": 2.729255,
+      "tranches": [
+       [
+        1.0,
+        2.483715,
+        "2025-05-13 01:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "XRP/USD",
+        "bar_ts": "2025-05-13 01:00:00+00:00",
+        "stop": 2.483715,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2025-05-13 01:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.2048
+     },
+     {
+      "symbol": "XRP/USD",
+      "variant": "exact",
+      "signal_ts": "2025-05-13 16:00:00+00:00",
+      "entry": 2.54354,
+      "stop0": 2.483715,
+      "atr0": 0.08059270646689864,
+      "tp1": 2.6332775,
+      "tp2": 2.723015,
+      "tranches": [
+       [
+        1.0,
+        2.483715,
+        "2025-05-15 07:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "XRP/USD",
+        "bar_ts": "2025-05-15 07:00:00+00:00",
+        "stop": 2.483715,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2025-05-15 07:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.2101
+     },
+     {
+      "symbol": "XRP/USD",
+      "variant": "exact",
+      "signal_ts": "2025-07-12 20:00:00+00:00",
+      "entry": 2.73818,
+      "stop0": 2.660475,
+      "atr0": 0.09200059663997816,
+      "tp1": 2.8547374999999997,
+      "tp2": 2.9712949999999996,
+      "tranches": [
+       [
+        0.5,
+        2.8547374999999997,
+        "2025-07-13 17:00:00+00:00",
+        "tp1"
+       ],
+       [
+        0.25,
+        2.9712949999999996,
+        "2025-07-14 08:00:00+00:00",
+        "tp2"
+       ],
+       [
+        0.25,
+        2.8522985947578907,
+        "2025-07-15 02:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [
+       [
+        "breakeven",
+        "2025-07-13 17:00:00+00:00"
+       ],
+       [
+        "runner_start",
+        "2025-07-14 08:00:00+00:00"
+       ],
+       [
+        "trail_raise",
+        "2025-07-14 11:00:00+00:00",
+        2.84568
+       ],
+       [
+        "trail_raise",
+        "2025-07-14 15:00:00+00:00",
+        2.851689
+       ],
+       [
+        "trail_raise",
+        "2025-07-14 19:00:00+00:00",
+        2.851746
+       ],
+       [
+        "trail_raise",
+        "2025-07-14 23:00:00+00:00",
+        2.852299
+       ]
+      ],
+      "stop_hits": [
+       {
+        "symbol": "XRP/USD",
+        "bar_ts": "2025-07-15 02:00:00+00:00",
+        "stop": 2.8522985947578907,
+        "frac": 0.25,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2025-07-15 02:00:00+00:00",
+      "truncated": false,
+      "r_gross": 1.8672,
+      "r_net": 1.6863
+     }
+    ]
+   }
+  },
+  "AAVE/USD": {
+   "scans": 6373,
+   "exact": {
+    "signals": 1,
+    "summary": {
+     "n": 1,
+     "n_truncated": 0,
+     "win_rate": 0.0,
+     "mean_r_net": -1.1508904451092377,
+     "mean_r_gross": -1.0,
+     "total_r_net": -1.1508904451092377,
+     "best_r": -1.1508904451092377,
+     "worst_r": -1.1508904451092377,
+     "expectancy_complete_only": -1.1508904451092377,
+     "exit_mix": {
+      "stop": 1
+     }
+    },
+    "trades": [
+     {
+      "symbol": "AAVE/USD",
+      "variant": "exact",
+      "signal_ts": "2025-01-31 16:00:00+00:00",
+      "entry": 338.41,
+      "stop0": 327.379,
+      "atr0": 14.301156278956961,
+      "tp1": 354.9565,
+      "tp2": 371.50300000000004,
+      "tranches": [
+       [
+        1.0,
+        327.379,
+        "2025-01-31 18:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "AAVE/USD",
+        "bar_ts": "2025-01-31 18:00:00+00:00",
+        "stop": 327.379,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2025-01-31 18:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.1509
+     }
+    ]
+   }
+  },
+  "BCH/USD": {
+   "scans": 6373,
+   "exact": {
+    "signals": 4,
+    "summary": {
+     "n": 2,
+     "n_truncated": 0,
+     "win_rate": 0.5,
+     "mean_r_net": -0.28862376893875685,
+     "mean_r_gross": -0.125,
+     "total_r_net": -0.5772475378775137,
+     "best_r": 0.6226295045045047,
+     "worst_r": -1.1998770423820184,
+     "expectancy_complete_only": -0.28862376893875685,
+     "exit_mix": {
+      "stop": 2,
+      "tp1": 1
+     }
+    },
+    "trades": [
+     {
+      "symbol": "BCH/USD",
+      "variant": "exact",
+      "signal_ts": "2024-03-25 08:00:00+00:00",
+      "entry": 488.012,
+      "stop0": 475.955,
+      "atr0": 19.676297799075517,
+      "tp1": 506.0975,
+      "tp2": 524.183,
+      "tranches": [
+       [
+        1.0,
+        475.955,
+        "2024-03-25 11:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [],
+      "stop_hits": [
+       {
+        "symbol": "BCH/USD",
+        "bar_ts": "2024-03-25 11:00:00+00:00",
+        "stop": 475.955,
+        "frac": 1.0,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2024-03-25 11:00:00+00:00",
+      "truncated": false,
+      "r_gross": -1.0,
+      "r_net": -1.1999
+     },
+     {
+      "symbol": "BCH/USD",
+      "variant": "exact",
+      "signal_ts": "2025-07-26 00:00:00+00:00",
+      "entry": 557.2,
+      "stop0": 535.0,
+      "atr0": 16.827659625623944,
+      "tp1": 590.5000000000001,
+      "tp2": 623.8000000000002,
+      "tranches": [
+       [
+        0.5,
+        590.5000000000001,
+        "2025-07-27 11:00:00+00:00",
+        "tp1"
+       ],
+       [
+        0.5,
+        557.2,
+        "2025-07-28 19:00:00+00:00",
+        "stop"
+       ]
+      ],
+      "events": [
+       [
+        "breakeven",
+        "2025-07-27 11:00:00+00:00"
+       ]
+      ],
+      "stop_hits": [
+       {
+        "symbol": "BCH/USD",
+        "bar_ts": "2025-07-28 19:00:00+00:00",
+        "stop": 557.2,
+        "frac": 0.5,
+        "gap_open": false,
+        "variant": "exact"
+       }
+      ],
+      "exit_ts": "2025-07-28 19:00:00+00:00",
+      "truncated": false,
+      "r_gross": 0.75,
+      "r_net": 0.6226
+     }
+    ]
+   }
+  },
+  "ADA/USD": {
+   "scans": 529,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  },
+  "ARB/USD": {
+   "scans": 511,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  },
+  "BONK/USD": {
+   "scans": 511,
+   "exact": {
+    "signals": 0,
+    "summary": {
+     "n": 0
+    },
+    "trades": []
+   }
+  }
+ },
+ "combined": {
+  "exact": {
+   "n": 10,
+   "n_truncated": 0,
+   "win_rate": 0.4,
+   "mean_r_net": -0.21271235901537894,
+   "mean_r_gross": -0.02483484372780782,
+   "total_r_net": -2.1271235901537895,
+   "best_r": 2.2115506962732043,
+   "worst_r": -1.2170238095238104,
+   "expectancy_complete_only": -0.21271235901537894,
+   "exit_mix": {
+    "stop": 10,
+    "tp1": 4,
+    "tp2": 2
+   }
+  }
+ },
+ "signal_counts": {
+  "exact": 19,
+  "window": 0,
+  "window_only": 0,
+  "scans": 19470
+ },
+ "stop_hits": [
+  {
+   "symbol": "XRP/USD",
+   "bar_ts": "2024-09-30 10:00:00+00:00",
+   "stop": 0.6307,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "XRP/USD",
+   "bar_ts": "2025-01-04 15:00:00+00:00",
+   "stop": 2.4053,
+   "frac": 0.5,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "XRP/USD",
+   "bar_ts": "2025-01-16 00:00:00+00:00",
+   "stop": 2.965900835732283,
+   "frac": 0.25,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "XRP/USD",
+   "bar_ts": "2025-01-18 04:00:00+00:00",
+   "stop": 3.2,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "XRP/USD",
+   "bar_ts": "2025-05-13 01:00:00+00:00",
+   "stop": 2.483715,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "XRP/USD",
+   "bar_ts": "2025-05-15 07:00:00+00:00",
+   "stop": 2.483715,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "XRP/USD",
+   "bar_ts": "2025-07-15 02:00:00+00:00",
+   "stop": 2.8522985947578907,
+   "frac": 0.25,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "AAVE/USD",
+   "bar_ts": "2025-01-31 18:00:00+00:00",
+   "stop": 327.379,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "BCH/USD",
+   "bar_ts": "2024-03-25 11:00:00+00:00",
+   "stop": 475.955,
+   "frac": 1.0,
+   "gap_open": false,
+   "variant": "exact"
+  },
+  {
+   "symbol": "BCH/USD",
+   "bar_ts": "2025-07-28 19:00:00+00:00",
+   "stop": 557.2,
+   "frac": 0.5,
+   "gap_open": false,
+   "variant": "exact"
+  }
+ ]
+}
