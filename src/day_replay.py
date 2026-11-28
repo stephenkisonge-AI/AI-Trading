@@ -360,6 +360,15 @@ def generate_signals(trading_days: Iterable[date],
     """All qualified setups over `trading_days` (JSON-ready dicts)."""
     sigs: list[dict] = []
     for day in trading_days:
+        if "SPY" not in daily:
+            continue
+        spy_d = spy_daily_for(day, daily["SPY"])
+        # Exact shortcut: every setup's C1 needs BULLISH/IMPROVING (longs)
+        # or BEARISH (shorts) — on any other regime nothing can qualify.
+        if classify_regime(spy_d) not in ("BULLISH", "IMPROVING", "BEARISH"):
+            if progress:
+                progress(day)
+            continue
         days = {}
         for sym in UNIVERSE:
             if sym not in m5:
@@ -370,7 +379,6 @@ def generate_signals(trading_days: Iterable[date],
                 days[sym] = sd
         if "SPY" not in days:
             continue
-        spy_d = spy_daily_for(day, daily["SPY"])
         for b in tick_boundaries(day):
             for hit in evaluate_tick(b, days, spy_d, econ_payload):
                 r = hit["result"]
