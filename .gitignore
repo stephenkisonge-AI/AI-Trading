@@ -44,3 +44,5 @@ state/journal/
 
 # Phase 6 replay local bar cache (analysis only, never committed)
 .replay_cache/
+# Phase 11 day-trade replay bar cache (analysis only, never committed)
+.day_replay_cache/

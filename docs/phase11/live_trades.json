@@ -1,0 +1,123 @@
+[
+ {
+  "symbol": "MU",
+  "setup": "B",
+  "signal_bar_ts": "2026-07-15T18:00:00+00:00",
+  "fill_time": "2026-07-15T18:05:46.656893Z",
+  "fill_px": 912.8,
+  "shares": 32,
+  "pnl": -391.36,
+  "r": -1.535,
+  "exits": "MKT"
+ },
+ {
+  "symbol": "XOM",
+  "setup": "B",
+  "signal_bar_ts": "2026-07-31T15:15:00+00:00",
+  "fill_time": "2026-07-31T15:21:02.983706Z",
+  "fill_px": 153.83,
+  "shares": 195,
+  "pnl": 29.06,
+  "r": 0.222,
+  "exits": "TP+STOP"
+ },
+ {
+  "symbol": "META",
+  "setup": "B",
+  "signal_bar_ts": "2026-09-15T18:10:00+00:00",
+  "fill_time": "2026-09-15T18:16:20.21213Z",
+  "fill_px": 669.51,
+  "shares": 44,
+  "pnl": 17.16,
+  "r": 0.199,
+  "exits": "MKT"
+ },
+ {
+  "symbol": "LLY",
+  "setup": "B",
+  "signal_bar_ts": "2026-10-20T15:05:00+00:00",
+  "fill_time": "2026-10-20T15:11:04.618573Z",
+  "fill_px": 1296.920435,
+  "shares": 23,
+  "pnl": -54.06,
+  "r": -1.284,
+  "exits": "STOP"
+ },
+ {
+  "symbol": "AMD",
+  "setup": "B",
+  "signal_bar_ts": "2026-10-21T15:05:00+00:00",
+  "fill_time": "2026-10-21T15:10:54.026117Z",
+  "fill_px": 546.41,
+  "shares": 54,
+  "pnl": 245.16,
+  "r": 1.244,
+  "exits": "TP"
+ },
+ {
+  "symbol": "TSLA",
+  "setup": "B",
+  "signal_bar_ts": "2026-10-28T15:10:00+00:00",
+  "fill_time": "2026-10-28T15:16:00.644118Z",
+  "fill_px": 401.727838,
+  "shares": 74,
+  "pnl": -28.83,
+  "r": -0.336,
+  "exits": "MKT"
+ },
+ {
+  "symbol": "NVDA",
+  "setup": "B",
+  "signal_bar_ts": "2026-11-04T19:15:00+00:00",
+  "fill_time": "2026-11-04T19:20:55.108063Z",
+  "fill_px": 203.840408,
+  "shares": 147,
+  "pnl": -79.44,
+  "r": -1.019,
+  "exits": "STOP"
+ },
+ {
+  "symbol": "MU",
+  "setup": "B",
+  "signal_bar_ts": "2026-11-13T18:55:00+00:00",
+  "fill_time": "2026-11-13T19:01:34.357345Z",
+  "fill_px": 765.72,
+  "shares": 39,
+  "pnl": 364.42,
+  "r": 2.966,
+  "exits": "TP"
+ },
+ {
+  "symbol": "GOOGL",
+  "setup": "B",
+  "signal_bar_ts": "2026-11-16T16:20:00+00:00",
+  "fill_time": "2026-11-16T16:25:41.840057Z",
+  "fill_px": 288.6,
+  "shares": 103,
+  "pnl": -20.6,
+  "r": -0.146,
+  "exits": "MKT"
+ },
+ {
+  "symbol": "GOOGL",
+  "setup": "BS",
+  "signal_bar_ts": "2026-11-20T16:20:00+00:00",
+  "fill_time": "2026-11-20T16:25:49.643875Z",
+  "fill_px": 277.297315,
+  "shares": 108,
+  "pnl": 238.48,
+  "r": 1.179,
+  "exits": "TP"
+ },
+ {
+  "symbol": "AAPL",
+  "setup": "BS",
+  "signal_bar_ts": "2026-11-24T16:15:00+00:00",
+  "fill_time": "2026-11-24T16:21:04.378016Z",
+  "fill_px": 351.42153,
+  "shares": 85,
+  "pnl": -60.75,
+  "r": -0.968,
+  "exits": "STOP"
+ }
+]
