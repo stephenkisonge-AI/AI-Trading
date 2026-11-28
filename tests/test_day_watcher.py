@@ -370,3 +370,67 @@ def test_eligibility_econ_event_today_surfaced():
     # the per-scan path applies the 30-min blackout.
     from src.universe import UNIVERSE
     assert len(eligible) == len(UNIVERSE)
+
+
+# ---------------------------------------------------------------------------
+# run_intraday_scan — management never depends on the entry-side gates
+# (2026-11-28: an econ blackout, a stale calendar or an Alpaca data
+# outage used to skip the whole management pass, 3:55 PM close included)
+# ---------------------------------------------------------------------------
+
+
+def _scan_harness(monkeypatch, *, blackout=False, eligible=("NVDA",),
+                  spy_fails=False):
+    import src.day_watcher as dw
+    calls = {"mgmt": [], "alerts": []}
+    monkeypatch.setattr(dw, "get_client", lambda: object())
+    monkeypatch.setattr(dw, "day_auto_execute_enabled", lambda: True)
+
+    def fake_spy(now_et, today_start_utc, now_utc):
+        if spy_fails:
+            raise RuntimeError('{"message":"backend request timeout"}')
+        return "spy_daily", "spy_5min_with_ind", "spy_5min_mgmt"
+
+    def fake_mgmt(*, now_et, spy_5min_with_indicators, client):
+        calls["mgmt"].append(spy_5min_with_indicators)
+        return []
+
+    monkeypatch.setattr(dw, "_fetch_spy_frames", fake_spy)
+    monkeypatch.setattr(dw, "manage_open_positions", fake_mgmt)
+    monkeypatch.setattr(dw, "send_alert", lambda m: calls["alerts"].append(m))
+    monkeypatch.setattr(dw, "load_earnings", lambda: None)
+    monkeypatch.setattr(dw, "load_econ_events", lambda: None)
+    monkeypatch.setattr(dw, "_resolve_eligibility",
+                        lambda **kw: (list(eligible), [], None))
+    monkeypatch.setattr(dw, "is_econ_blackout",
+                        lambda now, payload: (blackout, "FOMC" if blackout else None))
+    monkeypatch.setattr(dw, "_is_first_blackout_tick", lambda *a: True)
+    return calls
+
+
+def test_management_runs_during_econ_blackout(monkeypatch):
+    import src.day_watcher as dw
+    calls = _scan_harness(monkeypatch, blackout=True)
+    res = dw.run_intraday_scan(_et(date(2026, 12, 9), time(14, 5)))
+    assert res["skipped"] == "econ_blackout"
+    assert calls["mgmt"] == ["spy_5min_mgmt"]      # management DID run
+    assert any("econ blackout" in a for a in calls["alerts"])
+
+
+def test_management_runs_when_calendar_is_stale(monkeypatch):
+    import src.day_watcher as dw
+    calls = _scan_harness(monkeypatch, eligible=())
+    res = dw.run_intraday_scan(_et(date(2026, 12, 9), time(15, 55)))
+    assert res["skipped"] == "no_eligible_universe"
+    assert calls["mgmt"] == ["spy_5min_mgmt"]
+
+
+def test_management_runs_without_spy_data_then_tick_still_fails(monkeypatch):
+    # 2026-09-11 Alpaca data outage: SPY bars unavailable. Management
+    # (3:55 PM close, unprotected flatten, time stop...) must still run —
+    # without the SPY-VWAP rule — and the tick must still fail loudly.
+    import src.day_watcher as dw
+    calls = _scan_harness(monkeypatch, spy_fails=True)
+    with pytest.raises(RuntimeError, match="backend request timeout"):
+        dw.run_intraday_scan(_et(date(2026, 12, 9), time(15, 55)))
+    assert calls["mgmt"] == [None]

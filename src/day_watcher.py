@@ -403,48 +403,20 @@ def _scan_candidate(
     }
 
 
-def run_intraday_scan(now_et: datetime) -> dict:
-    """Single intraday scan tick. Pulls SPY + each candidate, evaluates,
-    fires Telegram alerts for qualifiers.
+def _fetch_spy_frames(now_et: datetime, today_start_utc: datetime,
+                      now_utc: datetime):
+    """SPY pulls — once per scan. Returns (spy_daily, spy_5min_with_ind,
+    spy_5min_mgmt). Setup evaluation sees CLOSED candles only: today's
+    partial daily bar and the in-progress 5-min bucket are dropped. The
+    management frame keeps the RAW pull — manage_position drops the final
+    (possibly in-progress) bar itself; pre-dropping here would delay
+    SPY-VWAP-break detection by one extra tick.
     """
-    earnings_payload = load_earnings()
-    econ_payload = load_econ_events()
-    eligible, blocked, _ = _resolve_eligibility(
-        now_et=now_et,
-        earnings_payload=earnings_payload,
-        econ_payload=econ_payload,
-    )
-
-    # Hard stop if econ blackout window is active right now. The halo spans
-    # ~12 ticks; only the first one alerts Telegram — the rest would be
-    # identical noise (same policy as the removed per-tick no-setups alert).
-    in_econ_blackout, econ_name = is_econ_blackout(now_et, econ_payload)
-    if in_econ_blackout:
-        msg = (
-            f"⏸ Day-trade scan @ {now_et.astimezone(ET).strftime('%H:%M ET')} "
-            f"— SKIPPED, in econ blackout window ({econ_name})."
-        )
-        if _is_first_blackout_tick(now_et, econ_name, econ_payload):
-            send_alert(msg)
-        else:
-            print(f"[day-watcher] {msg}")
-        return {"phase": "intraday_scan", "skipped": "econ_blackout", "event": econ_name}
-
-    if not eligible:
-        # Stale calendar already blocks everything.
-        return {"phase": "intraday_scan", "skipped": "no_eligible_universe"}
-
-    # SPY pulls — once per scan. Setup evaluation sees CLOSED candles only:
-    # today's partial daily bar and the in-progress 5-min bucket are dropped.
-    now_utc = now_et.astimezone(timezone.utc)
     spy_daily = _drop_today_daily(get_stock_bars(
         "SPY", "1Day",
         start=now_et - timedelta(days=400),
         end=now_et,
     ), now_et)
-    today_start_utc = now_et.astimezone(ET).replace(
-        hour=9, minute=30, second=0, microsecond=0
-    ).astimezone(timezone.utc)
     spy_5min_today_raw = get_stock_bars(
         "SPY", "5Min", start=today_start_utc, end=now_et,
     )
@@ -454,10 +426,28 @@ def run_intraday_scan(now_et: datetime) -> dict:
         start=now_et - timedelta(days=30), end=today_start_utc,
     )
     spy_5min_with_ind = _add_5min_indicators(spy_5min_today, spy_5min_hist)
-    # Management pass gets the RAW pull — manage_position drops the final
-    # (possibly in-progress) bar itself; pre-dropping here would delay
-    # SPY-VWAP-break detection by one extra tick.
     spy_5min_mgmt = _add_5min_indicators(spy_5min_today_raw, spy_5min_hist)
+    return spy_daily, spy_5min_with_ind, spy_5min_mgmt
+
+
+def run_intraday_scan(now_et: datetime) -> dict:
+    """Single intraday scan tick: the management pass first, then (unless
+    blocked) the entry scan — pulls each candidate, evaluates, fires
+    Telegram alerts for qualifiers.
+
+    Management never depends on the entry-side gates. It used to run only
+    after the econ-blackout check, the stale-calendar check and the SPY
+    data pull had all passed, so an econ blackout skipped every
+    management rule (time stop, SPY-VWAP exit, unprotected flatten) for
+    its whole window, and an Alpaca data outage (seen 2026-09-11:
+    ~40 min of "backend request timeout") crashed the tick before the
+    3:55 PM hard close could run — the DAY exit orders expire at 16:00,
+    so a position could have been carried overnight unprotected.
+    """
+    now_utc = now_et.astimezone(timezone.utc)
+    today_start_utc = now_et.astimezone(ET).replace(
+        hour=9, minute=30, second=0, microsecond=0
+    ).astimezone(timezone.utc)
 
     # Position lookup — one slot enforced strategy-wide; we ask the
     # broker rather than relying on internal state, matching crypto.
@@ -467,7 +457,21 @@ def run_intraday_scan(now_et: datetime) -> dict:
         send_alert(f"⚠️ day-watcher could not init client: {exc}")
         return {"phase": "intraday_scan", "error": "client_init_failed"}
 
-    # D5b — management pass runs BEFORE the entry scan so any closes
+    # SPY data feeds both management (SPY-VWAP exit) and the entry scan.
+    # If it is unavailable, management still runs without the SPY-VWAP
+    # rule (every other rule needs no market data); the tick then fails
+    # loudly below, exactly as before.
+    spy_error: Exception | None = None
+    spy_daily = spy_5min_with_ind = spy_5min_mgmt = None
+    try:
+        spy_daily, spy_5min_with_ind, spy_5min_mgmt = _fetch_spy_frames(
+            now_et, today_start_utc, now_utc)
+    except Exception as exc:
+        spy_error = exc
+        print(f"[day-watcher] SPY data unavailable ({exc}) — management "
+              f"runs without the SPY-VWAP exit this tick", file=sys.stderr)
+
+    # D5b — management pass runs BEFORE everything else so any closes
     # free the position slot in time for entry gates to see it.
     mgmt_actions: list[dict] = []
     if day_auto_execute_enabled():
@@ -524,6 +528,42 @@ def run_intraday_scan(now_et: datetime) -> dict:
                     f"⏱ TIME STOP — {symbol} closed at market. "
                     f"({reason}). Cancelled {len(act.get('cancelled_orders', []))} resting orders."
                 )
+
+    # Entries need SPY data — with management done, fail the tick loudly
+    # (crash alert + heartbeat /fail via main()), as before.
+    if spy_error is not None:
+        raise spy_error
+
+    # Entry-side gates: calendars and econ blackout block NEW ENTRIES
+    # only — management above has already run.
+    earnings_payload = load_earnings()
+    econ_payload = load_econ_events()
+    eligible, blocked, _ = _resolve_eligibility(
+        now_et=now_et,
+        earnings_payload=earnings_payload,
+        econ_payload=econ_payload,
+    )
+
+    # Hard stop if econ blackout window is active right now. The halo spans
+    # ~12 ticks; only the first one alerts Telegram — the rest would be
+    # identical noise (same policy as the removed per-tick no-setups alert).
+    in_econ_blackout, econ_name = is_econ_blackout(now_et, econ_payload)
+    if in_econ_blackout:
+        msg = (
+            f"⏸ Day-trade scan @ {now_et.astimezone(ET).strftime('%H:%M ET')} "
+            f"— SKIPPED, in econ blackout window ({econ_name})."
+        )
+        if _is_first_blackout_tick(now_et, econ_name, econ_payload):
+            send_alert(msg)
+        else:
+            print(f"[day-watcher] {msg}")
+        return {"phase": "intraday_scan", "skipped": "econ_blackout",
+                "event": econ_name, "mgmt_actions": mgmt_actions}
+
+    if not eligible:
+        # Stale calendar already blocks every new entry.
+        return {"phase": "intraday_scan", "skipped": "no_eligible_universe",
+                "mgmt_actions": mgmt_actions}
 
     # Re-fetch positions after management — closes may have freed the slot.
     # Scoped to the day universe: crypto swing holdings share this paper
