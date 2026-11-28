@@ -58,7 +58,11 @@ from src.universe import CRYPTO_SYMBOLS_NO_SLASH
 
 
 # --- Tunables (keep in sync with Crypto Strategy.md) ---------------------
-_MAX_NOTIONAL_USD = 500.0
+# Raised from $500 on 2026-11-28 (owner's call). The 1%-of-equity risk
+# budget never binds for crypto — the fee floor keeps stops >= 2%, so the
+# budget would need >= $12,500 of notional — this cap alone sets the size:
+# risk per trade = stop distance x cap ($20-$80 at 2-8% stops).
+_MAX_NOTIONAL_USD = 1000.0
 _MIN_NOTIONAL_USD = 50.0
 _MAX_STOP_DIST_PCT = 0.08          # 8%
 _RISK_PER_TRADE_PCT = 0.01         # 1% of equity

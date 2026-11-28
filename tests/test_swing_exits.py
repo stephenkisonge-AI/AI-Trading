@@ -319,6 +319,19 @@ def test_sizing_bounded_by_stop_limit_price():
     assert loss_at_limit <= sizing["approved_risk"] + 1e-6
 
 
+def test_sizing_notional_capped_at_1000():
+    # $100k equity, 3% stop: the 1% risk budget ($1,000) would want
+    # $33,333 of notional — the $1,000 cap (raised from $500 on
+    # 2026-11-28) sets the size, so risk at the trigger is ~$30.
+    from src.trader import compute_position_size
+    base = compute_position_size(100_000.0, 100.0, 97.0)
+    assert base["notional"] == pytest.approx(1000.0)
+    sizing = size_position_at_limit(100_000.0, 100.0, 97.0, SYM, CONFIG)
+    assert sizing["skip_reason"] is None
+    assert sizing["qty"] * 100.0 <= 1000.0 + 1e-9
+    assert sizing["qty"] * 100.0 > 990.0  # rounding down only
+
+
 def test_sizing_respects_structural_caps():
     # 12% stop distance exceeds the strategy's 8% cap.
     sizing = size_position_at_limit(5000.0, 100.0, 88.0, SYM, CONFIG)

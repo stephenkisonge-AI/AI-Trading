@@ -7,7 +7,7 @@
 
 ## Profile
 - **Asset focus:** Crypto (BTC/USD, ETH/USD primary; SOL/USD gated)
-- **Max trade size:** $500 notional (hard cap)
+- **Max trade size:** $1,000 notional for crypto (hard cap; raised from $500 on 2026-11-28). The day-trade strand's cap is $30,000 — see `Day_Trading_Strategy.md`.
 - **Strategy:** See `Crypto Strategy.md` — synthesized swing-trading rule set with two tracks (active swing + DCA accumulation)
 
 ## Operating principles

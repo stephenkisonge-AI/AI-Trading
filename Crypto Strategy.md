@@ -12,7 +12,8 @@ back to me before we trade. If anything is ambiguous, ask.
 
 - **Paper trading only.** Live trading is OFF. Do not even propose a live
   trade until I explicitly tell you to flip the mode.
-- **Max notional per trade: $500.** No exceptions, no "this one is special."
+- **Max notional per trade: $1,000** (raised from $500 on 2026-11-28).
+  No exceptions, no "this one is special."
 - **No leverage. No shorts.** Long-only spot crypto.
 - **No trade without all five components defined upfront:** entry, stop,
   take-profit, position size, and a written thesis.
@@ -188,7 +189,10 @@ Calculate in this exact order:
 1. Define **stop distance %** = (entry - stop) / entry × 100.
 2. Define **risk dollars** = 1% of current account equity.
 3. Required position size (notional) = risk dollars / stop distance %.
-4. **Cap that at $500 notional.**
+4. **Cap that at $1,000 notional.** In practice the cap always binds:
+   with stops of 2–8% (fee floor / max distance), the 1% risk budget
+   would need $12,500+ of notional, so actual risk per trade is the
+   stop distance × $1,000 = $20–$80.
 5. If the calculated position would be < $50 notional, skip the trade
    (not enough room to be meaningful after fees).
 6. If stop distance > 8%, skip the trade — the entry is too far from
@@ -369,7 +373,7 @@ Risk math:
   Risk per trade (1%): $XX
   Entry: $XXX
   Stop: $XXX (-3.4%)
-  Position size: $500 (capped) → 0.XXX ETH
+  Position size: $1,000 (capped) → 0.XXX ETH
   TP1: $XXX (+5.1%, +1.5R) — sell 50%
   TP2: $XXX (+10.2%, +3R) — sell 25%
   Trail: remaining 25%, 2× ATR or 4H EMA 20 close
