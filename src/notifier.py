@@ -5,11 +5,19 @@ from __future__ import annotations
 
 import os
 import sys
+import time
 
 import requests
 
 _TELEGRAM_SEND_URL = "https://api.telegram.org/bot{token}/sendMessage"
 _TELEGRAM_TIMEOUT_SEC = 10
+# One retry for TRANSIENT failures only (connection reset / timeout, 429,
+# 5xx). The run-log archive shows a lost alert on a single
+# "Connection reset by peer"; alerts are the owner's main window into the
+# bots, so a duplicate on a lost response beats a silent drop. A bad
+# token or chat id (other 4xx) is not retried.
+_TELEGRAM_ATTEMPTS = 2
+_TELEGRAM_RETRY_WAIT_SEC = 2.0
 
 
 def send_alert(message: str) -> bool:
@@ -24,22 +32,36 @@ def send_alert(message: str) -> bool:
             file=sys.stderr,
         )
         return False
-    try:
-        resp = requests.post(
-            _TELEGRAM_SEND_URL.format(token=token),
-            data={"chat_id": chat_id, "text": message},
-            timeout=_TELEGRAM_TIMEOUT_SEC,
-        )
-        if not resp.ok:
-            print(
-                f"[notifier] Telegram returned {resp.status_code}: {resp.text[:200]}",
-                file=sys.stderr,
+    for attempt in range(1, _TELEGRAM_ATTEMPTS + 1):
+        last = attempt == _TELEGRAM_ATTEMPTS
+        try:
+            resp = requests.post(
+                _TELEGRAM_SEND_URL.format(token=token),
+                data={"chat_id": chat_id, "text": message},
+                timeout=_TELEGRAM_TIMEOUT_SEC,
             )
+        except requests.RequestException as exc:  # reset, timeout, DNS...
+            print(f"[notifier] Telegram send failed (attempt {attempt}/"
+                  f"{_TELEGRAM_ATTEMPTS}): {exc}", file=sys.stderr)
+            if last:
+                return False
+            time.sleep(_TELEGRAM_RETRY_WAIT_SEC)
+            continue
+        except Exception as exc:
+            print(f"[notifier] Telegram send failed: {exc}", file=sys.stderr)
             return False
-        return True
-    except Exception as exc:
-        print(f"[notifier] Telegram send failed: {exc}", file=sys.stderr)
-        return False
+        if resp.ok:
+            return True
+        print(
+            f"[notifier] Telegram returned {resp.status_code} (attempt "
+            f"{attempt}/{_TELEGRAM_ATTEMPTS}): {resp.text[:200]}",
+            file=sys.stderr,
+        )
+        transient = resp.status_code == 429 or resp.status_code >= 500
+        if last or not transient:
+            return False
+        time.sleep(_TELEGRAM_RETRY_WAIT_SEC)
+    return False
 
 
 def format_setup_alert(result: dict, regime: str, auto_execute: bool = False) -> str:

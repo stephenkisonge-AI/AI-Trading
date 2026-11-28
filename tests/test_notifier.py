@@ -98,3 +98,48 @@ def test_format_alert_lists_all_eight_conditions():
     lines = msg.splitlines()
     tick_lines = [ln for ln in lines if ln.startswith("✓") or ln.startswith("✗")]
     assert len(tick_lines) == 8
+
+
+# ---------------------------------------------------------------------------
+# send_alert — one retry on transient failures only (2026-11-28)
+# ---------------------------------------------------------------------------
+
+import requests as _requests
+from types import SimpleNamespace as _NS
+
+
+def _send_harness(monkeypatch, outcomes):
+    import src.notifier as notifier
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "t")
+    monkeypatch.setenv("TELEGRAM_CHAT_ID", "c")
+    monkeypatch.setattr(notifier.time, "sleep", lambda s: None)
+    calls = []
+
+    def fake_post(url, data, timeout):
+        calls.append(data["text"])
+        out = outcomes[len(calls) - 1]
+        if isinstance(out, Exception):
+            raise out
+        return _NS(ok=200 <= out < 300, status_code=out, text="x")
+    monkeypatch.setattr(notifier.requests, "post", fake_post)
+    return notifier, calls
+
+
+def test_send_alert_retries_once_after_connection_reset(monkeypatch):
+    notifier, calls = _send_harness(monkeypatch, [
+        _requests.ConnectionError("Connection reset by peer"), 200])
+    assert notifier.send_alert("hi") is True
+    assert len(calls) == 2
+
+
+def test_send_alert_retries_server_errors_but_gives_up_after_two(monkeypatch):
+    notifier, calls = _send_harness(monkeypatch, [502, 503])
+    assert notifier.send_alert("hi") is False
+    assert len(calls) == 2
+
+
+def test_send_alert_does_not_retry_bad_request(monkeypatch):
+    # A bad token / chat id will not fix itself — no retry.
+    notifier, calls = _send_harness(monkeypatch, [400])
+    assert notifier.send_alert("hi") is False
+    assert len(calls) == 1
