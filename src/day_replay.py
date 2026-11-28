@@ -40,7 +40,7 @@ Execution and management — 1-minute bars
   * Entry: market order at the run time (boundary + 1 min), filled at
     the last 1-minute close before it, plus slippage. Sizing, shares and
     the excess-actual-risk flatten are production's
-    (compute_position_size, _ACTUAL_RISK_TOLERANCE).
+    (compute_position_size, _dt._ACTUAL_RISK_TOLERANCE).
   * Exits rest at the "broker" as production places them: two OCO
     halves (TP1 +1R and TP2 +2R limits, shared stop-market). They are
     checked on every 1-minute bar after the fill:
@@ -91,13 +91,11 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
+import src.day_strategy as _ds
+import src.day_trader as _dt
 from src.day_calendar import is_earnings_blackout, is_econ_blackout
 from src.day_indicators import bar_rvol, session_rvol, session_vwap
 from src.day_strategy import (
-    _DEAD_SESSION_RVOL_MAX,
-    _SETUP_A_WINDOW_END,
-    _SETUP_A_WINDOW_START,
-    _SETUP_B_WINDOWS,
     classify_intraday_character,
     classify_regime,
     evaluate_setup_a,
@@ -107,20 +105,6 @@ from src.day_strategy import (
     pick_winner,
 )
 from src.day_trader import (
-    _ACTUAL_RISK_TOLERANCE,
-    _DAILY_LOSS_CAP_PCT,
-    _EXPECTANCY_MIN_R,
-    _HARD_CLOSE_TIME_ET,
-    _LIFECYCLE_LOOKBACK_DAYS,
-    _LOSING_SESSION_STREAK,
-    _LOSING_STREAK_PAUSE_CAL_DAYS,
-    _MAX_TRADES_PER_SESSION,
-    _MIN_SAMPLE_FOR_EXPECTANCY,
-    _MIN_STOP_DIST_PCT,
-    _SESSION_LOSS_STOP_COUNT,
-    _TIME_STOP_MINUTES,
-    _TIME_STOP_R_FRACTION,
-    _WEEKLY_LOSS_CAP_PCT,
     _breakeven_stop_price,
     _spy_broke_vwap_after,
     compute_position_size,
@@ -128,6 +112,24 @@ from src.day_trader import (
 from src.day_watcher import _add_5min_indicators, _overnight_gap_pct
 from src.indicators import atr, ema
 from src.universe import STOCKS_WITH_EARNINGS, UNIVERSE
+
+# Strategy / risk constants are read from their modules AT CALL TIME
+# (`_ds.X`, `_dt.X`), never copied at import, so an experiment can
+# override any of them — scripts/day_replay.py --set
+# src.day_strategy._DEAD_SESSION_RVOL_MAX=0.5 — and the evaluators, the
+# sizing and this simulator all see the same value.
+
+
+def apply_overrides(overrides: dict[str, object]) -> None:
+    """{"src.day_strategy._NAME": value, ...} -> setattr on the module.
+    Unknown names raise, so a typo can't silently run the baseline."""
+    import importlib
+    for dotted, value in overrides.items():
+        mod_name, _, attr = dotted.rpartition(".")
+        mod = importlib.import_module(mod_name)
+        if not hasattr(mod, attr):
+            raise AttributeError(f"{mod_name} has no attribute {attr!r}")
+        setattr(mod, attr, value)
 
 ET = ZoneInfo("America/New_York")
 UTC = timezone.utc
@@ -289,8 +291,8 @@ def evaluate_tick(boundary: datetime, days: dict[str, SymbolDay],
     spy5 = spy.ind5.loc[:closed_upto]
     regime = classify_regime(spy_daily_df)
     intraday = classify_intraday_character(spy5)
-    in_a = _in(run_t, _SETUP_A_WINDOW_START, _SETUP_A_WINDOW_END)
-    in_b = any(_in(run_t, s, e) for s, e in _SETUP_B_WINDOWS)
+    in_a = _in(run_t, _ds._SETUP_A_WINDOW_START, _ds._SETUP_A_WINDOW_END)
+    in_b = any(_in(run_t, s, e) for s, e in _ds._SETUP_B_WINDOWS)
     if prune:
         ok = {
             "A": in_a and regime in ("BULLISH", "IMPROVING")
@@ -334,7 +336,10 @@ def evaluate_symbol(sd: SymbolDay, boundary: datetime, spy5: pd.DataFrame,
     if len(cand) == 0:
         return None
     sr = sd.s_rvol.loc[:closed_upto]
-    if len(sr) and pd.notna(sr.iloc[-1]) and float(sr.iloc[-1]) < _DEAD_SESSION_RVOL_MAX:
+    # Production's dead-session check in _scan_candidate hardcodes 0.7;
+    # the replay reads the strategy constant it documents (same value)
+    # so the threshold can be varied in experiments.
+    if len(sr) and pd.notna(sr.iloc[-1]) and float(sr.iloc[-1]) < _ds._DEAD_SESSION_RVOL_MAX:
         return None           # production: dead_session, not evaluated
     ok = ok or dict.fromkeys(_EVALUATORS, True)
     common = dict(symbol=sd.symbol, now_et=(boundary + LATENCY).astimezone(ET),
@@ -490,7 +495,7 @@ def manage_at(pos: Position, run: datetime, price: Optional[float],
     """Production manage_position's rules at one run. Returns an exit
     reason for a market close, or None (a breakeven move happens in
     place, like production's replace — one action per run)."""
-    if run.astimezone(ET).time() >= _HARD_CLOSE_TIME_ET:
+    if run.astimezone(ET).time() >= _dt._HARD_CLOSE_TIME_ET:
         return "hard_close_355pm"
     if _spy_broke_vwap_after(spy5_day, pos.fill_time, direction=pos.direction,
                              now_utc=run.astimezone(UTC)):
@@ -506,13 +511,13 @@ def manage_at(pos: Position, run: datetime, price: Optional[float],
         if moved:
             return None
     minutes = (run - pos.fill_time).total_seconds() / 60.0
-    if minutes >= _TIME_STOP_MINUTES and not pos.tp1_filled and price:
+    if minutes >= _dt._TIME_STOP_MINUTES and not pos.tp1_filled and price:
         stops = [l.stop for l in pos.legs if l.open]
         if stops:
             r = (pos.entry_px - stops[0]) if pos.is_long else (stops[0] - pos.entry_px)
             if r > 0:
-                thr = (pos.entry_px + _TIME_STOP_R_FRACTION * r if pos.is_long
-                       else pos.entry_px - _TIME_STOP_R_FRACTION * r)
+                thr = (pos.entry_px + _dt._TIME_STOP_R_FRACTION * r if pos.is_long
+                       else pos.entry_px - _dt._TIME_STOP_R_FRACTION * r)
                 if (price < thr) if pos.is_long else (price > thr):
                     return "time_stop"
     return None
@@ -538,33 +543,33 @@ def check_gates(sig: dict, st: _State, day: date, price: Optional[float],
         return sizing["skip_reason"], None
     if sig["direction"] == "short" and not cfg.shorts_enabled:
         return "shorts_disabled", None
-    lookback = day - timedelta(days=_LIFECYCLE_LOOKBACK_DAYS)
+    lookback = day - timedelta(days=_dt._LIFECYCLE_LOOKBACK_DAYS)
     if cfg.expectancy_breaker:
         recent = [r for d, r in st.closed if d >= lookback]
-        if (len(recent) >= _MIN_SAMPLE_FOR_EXPECTANCY
-                and sum(recent) / len(recent) < _EXPECTANCY_MIN_R):
+        if (len(recent) >= _dt._MIN_SAMPLE_FOR_EXPECTANCY
+                and sum(recent) / len(recent) < _dt._EXPECTANCY_MIN_R):
             return "expectancy_warning", None
     sessions = {d: s for d, s in st.sessions.items() if d >= lookback}
     today = sessions.get(day)
-    if today and today["losing"] >= _SESSION_LOSS_STOP_COUNT:
+    if today and today["losing"] >= _dt._SESSION_LOSS_STOP_COUNT:
         return "session_loss_cooldown", None
-    recent_days = sorted(sessions)[-_LOSING_SESSION_STREAK:]
-    if (len(recent_days) == _LOSING_SESSION_STREAK
+    recent_days = sorted(sessions)[-_dt._LOSING_SESSION_STREAK:]
+    if (len(recent_days) == _dt._LOSING_SESSION_STREAK
             and all(sessions[d]["net_pl"] < 0 for d in recent_days)
-            and (day - recent_days[-1]).days <= _LOSING_STREAK_PAUSE_CAL_DAYS):
+            and (day - recent_days[-1]).days <= _dt._LOSING_STREAK_PAUSE_CAL_DAYS):
         return "losing_streak_pause", None
-    if st.entries_today >= _MAX_TRADES_PER_SESSION:
+    if st.entries_today >= _dt._MAX_TRADES_PER_SESSION:
         return "session_trade_cap", None
-    if st.day_start_equity and (st.equity - st.day_start_equity) / st.day_start_equity <= -_DAILY_LOSS_CAP_PCT:
+    if st.day_start_equity and (st.equity - st.day_start_equity) / st.day_start_equity <= -_dt._DAILY_LOSS_CAP_PCT:
         return "daily_loss_limit", None
     wk = [e for d, e in st.equity_by_day.items() if d <= day - timedelta(days=7)]
     week_base = wk[-1] if wk else cfg.start_equity
-    if (st.equity - week_base) / week_base <= -_WEEKLY_LOSS_CAP_PCT:
+    if (st.equity - week_base) / week_base <= -_dt._WEEKLY_LOSS_CAP_PCT:
         return "weekly_loss_limit", None
     if cfg.live_stop_gate and price:
         dist = ((price - sig["stop"]) / price if sig["direction"] == "long"
                 else (sig["stop"] - price) / price)
-        if dist < _MIN_STOP_DIST_PCT:
+        if dist < _dt._MIN_STOP_DIST_PCT:
             return "stop_too_tight_at_live_price", None
     return None, sizing
 
@@ -688,7 +693,7 @@ def simulate(signals: list[dict], trading_days: list[date],
                 st.entries_today += 1
                 m1, spy5, cursor = sm1, spy5_for(day), run
                 approved = sizing["risk_dollars"]
-                if shares * abs(fill - sig["stop"]) > approved * (1 + _ACTUAL_RISK_TOLERANCE):
+                if shares * abs(fill - sig["stop"]) > approved * (1 + _dt._ACTUAL_RISK_TOLERANCE):
                     out = _adverse(price, cfg.market_slippage_bps, long)
                     for leg in pos.legs:
                         _close_leg(pos, leg, out, run, "excess_risk_flatten", cfg)

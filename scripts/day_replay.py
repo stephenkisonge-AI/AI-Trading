@@ -97,12 +97,41 @@ def exchange_calendar(start: date, end: date, cache_dir: Path) -> dict:
             for k, v in raw.items()}
 
 
+# ------------------------------------------------------------------ overrides
+
+def parse_overrides(items: list[str]) -> dict:
+    """["src.day_strategy._DEAD_SESSION_RVOL_MAX=0.5", ...] -> {name: value}.
+    Values are Python literals; for a datetime.time constant, "HH:MM"."""
+    import ast
+    import importlib
+    out = {}
+    for item in items or []:
+        name, _, raw = item.partition("=")
+        mod_name, _, attr = name.rpartition(".")
+        current = getattr(importlib.import_module(mod_name), attr)
+        if isinstance(current, time):
+            value = time.fromisoformat(raw.strip().strip("'\""))
+        else:
+            value = ast.literal_eval(raw)
+        out[name] = value
+    return out
+
+
+def overrides_suffix(overrides: dict) -> str:
+    if not overrides:
+        return ""
+    import hashlib
+    key = json.dumps({k: str(v) for k, v in sorted(overrides.items())})
+    return "_" + hashlib.sha1(key.encode()).hexdigest()[:8]
+
+
 # -------------------------------------------------------------------- signals
 
 def _month_job(job: dict) -> list[dict]:
     from day_replay_data import daily_bars, minute_bars
     import src.day_replay as dr
     from src.universe import UNIVERSE
+    dr.apply_overrides(parse_overrides(job.get("overrides_raw") or []))
     cache = Path(job["cache_dir"])
     first = date.fromisoformat(job["days"][0])
     last = date.fromisoformat(job["days"][-1])
@@ -126,7 +155,8 @@ def build_signals(mode: str, days: list[date], args) -> list[dict]:
     for d in days:
         by_month.setdefault(f"{d:%Y-%m}", []).append(d.isoformat())
     jobs = [{"mode": mode, "days": ds, "cache_dir": args.cache_dir,
-             "earnings": args.earnings, "end": args.end}
+             "earnings": args.earnings, "end": args.end,
+             "overrides_raw": args.set}
             for ds in by_month.values()]
     sigs: list[dict] = []
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
@@ -224,8 +254,16 @@ def main(argv=None) -> int:
     p.add_argument("--out-dir", default="docs/phase11")
     p.add_argument("--earnings", default="docs/phase11/earnings_history.json")
     p.add_argument("--rebuild-signals", action="store_true")
+    p.add_argument("--set", action="append", default=[], metavar="MODULE.NAME=VALUE",
+                   help="override a strategy/risk constant for this run, e.g. "
+                        "src.day_strategy._DEAD_SESSION_RVOL_MAX=0.5 (repeatable)")
     args = p.parse_args(argv)
     load_dotenv()
+    overrides = parse_overrides(args.set)
+    dr.apply_overrides(overrides)
+    suffix = overrides_suffix(overrides)
+    if overrides:
+        print(f"[replay] overrides {overrides} -> files suffixed {suffix}")
     start, end = date.fromisoformat(args.start), date.fromisoformat(args.end)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -236,9 +274,10 @@ def main(argv=None) -> int:
 
     bars = Bars(Path(args.cache_dir), cal, end)
     results = {"start": args.start, "end": args.end, "sessions": len(days),
-               "half_days": half_days, "configs": {}}
+               "half_days": half_days, "overrides": {k: str(v) for k, v in overrides.items()},
+               "configs": {}}
     for mode in [m.strip() for m in args.modes.split(",") if m.strip()]:
-        sig_path = out / f"signals_{mode}.json"
+        sig_path = out / f"signals_{mode}{suffix}.json"
         if sig_path.exists() and not args.rebuild_signals:
             sigs = json.loads(sig_path.read_text())
         else:
@@ -262,7 +301,8 @@ def main(argv=None) -> int:
                 live = Path(args.out_dir) / "live_trades.json"
                 if mode == "production" and not gate and fill == "conservative" and live.exists():
                     results["live_comparison"] = compare_live(sigs, book, live)
-    (out / "results.json").write_text(json.dumps(results, indent=1, default=str))
+    res_path = out / f"results{suffix}.json"
+    res_path.write_text(json.dumps(results, indent=1, default=str))
     if "live_comparison" in results:
         print("\n[replay] live vs replay (production indicators, gate off — as traded):")
         for r in results["live_comparison"]:
@@ -271,7 +311,7 @@ def main(argv=None) -> int:
                   f"fill live={r['live_fill']:.2f} replay={r['replay_fill'] or 0:.2f} "
                   f"pnl live={r['live_pnl']} replay={r['replay_pnl']} "
                   f"exits live={r['live_exits']} replay={r['replay_exits']}")
-    print(f"\n[replay] written {out / 'results.json'}")
+    print(f"\n[replay] written {res_path}")
     return 0
 
 

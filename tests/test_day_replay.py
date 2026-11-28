@@ -407,3 +407,25 @@ def test_real_data_replay_equals_production_on_a_cached_day():
             for key, pkey in (("B", "setup_b"), ("BS", "setup_b_short")):
                 assert ([(c["name"], c["passed"]) for c in prod[pkey]["conditions"]]
                         == [(c["name"], c["passed"]) for c in rep[key]["conditions"]])
+
+
+def test_override_changes_the_simulator_and_typos_fail_loudly(monkeypatch):
+    import src.day_trader as _dt
+    monkeypatch.setattr(_dt, "_TIME_STOP_MINUTES", _dt._TIME_STOP_MINUTES)  # restore after
+    dr.apply_overrides({"src.day_trader._TIME_STOP_MINUTES": 60})
+    t = _run(_flat_day(100.0), [_sig()])["trades"][0]
+    assert t["exit_reasons"] == ["time_stop"]
+    assert t["exits"][0][2].startswith("2026-03-18T15:01")    # 11:01 ET, not 10:31
+    with pytest.raises(AttributeError):
+        dr.apply_overrides({"src.day_trader._TIME_STOP_MINUTS": 60})
+
+
+def test_runner_parses_overrides_including_times():
+    import sys
+    sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+    from day_replay import overrides_suffix, parse_overrides
+    o = parse_overrides(["src.day_strategy._DEAD_SESSION_RVOL_MAX=0.5",
+                         "src.day_strategy._SETUP_A_WINDOW_END=10:45"])
+    assert o == {"src.day_strategy._DEAD_SESSION_RVOL_MAX": 0.5,
+                 "src.day_strategy._SETUP_A_WINDOW_END": time(10, 45)}
+    assert overrides_suffix({}) == "" and len(overrides_suffix(o)) == 9
