@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
 
 from src.data import _assert_paper_mode, get_bars, get_client, get_positions
-from src.indicators import add_indicators
+from src.indicators import add_indicators, drop_in_progress_candle
 from src.notifier import (
     format_protected_entry,
     format_scan_summary,
@@ -89,26 +89,11 @@ def _has_open_position(symbol: str, positions) -> bool:
     return any(getattr(p, "symbol", None) == target for p in positions)
 
 
-def _drop_in_progress_candle(df, period: timedelta,
-                             now_utc: datetime | None = None):
-    """Keep only CLOSED bars — a bar is closed once start + period <= now.
-
-    The strategy doc is explicit: evaluate on closed candles. The cron
-    fires at :17 of 00/04/08/12/16/20 UTC, so the most recent bar of
-    each timeframe is normally mid-window and gets cut. But the cut is
-    by timestamp, not blindly `iloc[:-1]` (the pre-hygiene behavior):
-    on a thin symbol with zero trades so far in the current window
-    Alpaca returns no partial bar at all, and dropping the last bar
-    then silently evaluated one completed bar behind (Phase 6 finding).
-    Crypto bars are stamped with their bucket START on clean UTC
-    boundaries (daily at 00:00 UTC), same convention as the day-trade
-    strand's _drop_in_progress_bars.
-    """
-    if len(df) == 0:
-        return df
-    now_utc = now_utc or datetime.now(timezone.utc)
-    cutoff = now_utc - period
-    return df[df.index <= cutoff].copy()
+# Closed-candle cut — lives in src.indicators so the swing manager's
+# regime exit and runner context use the very same rule (the cron fires
+# at :17 of 00/04/08/12/16/20 UTC, so the newest bar of each timeframe is
+# normally mid-window and gets cut).
+_drop_in_progress_candle = drop_in_progress_candle
 
 
 def _bullish_flips(scan_results: list[dict],

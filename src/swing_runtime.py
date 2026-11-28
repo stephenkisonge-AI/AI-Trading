@@ -16,12 +16,13 @@ distinguish "ready" from "unavailable".
 from __future__ import annotations
 
 import sys
+from datetime import timedelta
 from typing import Optional
 
 import pandas as pd
 
 from src.data import get_bars, get_latest_quote
-from src.indicators import add_indicators
+from src.indicators import add_indicators, drop_in_progress_candle
 from src.journal import GitJournal, Journal, journal_from_env
 from src.strategy import classify_regime
 
@@ -46,7 +47,10 @@ def regime_for(symbol: str) -> Optional[str]:
     (management treats unknown as 'hold, keep the stop')."""
     try:
         daily = get_bars(symbol, "1Day", limit=250)
-        closed = daily.iloc[:-1] if len(daily) > 0 else daily
+        # By timestamp, like the watcher: a blind iloc[:-1] drops a
+        # CLOSED bar whenever Alpaca has no partial bar yet (thin coin
+        # just after 00:00 UTC), judging the regime a day stale.
+        closed = drop_in_progress_candle(daily, timedelta(days=1))
         regime = classify_regime(closed)
         return regime if regime in ("BULLISH", "BEARISH", "NEUTRAL") else None
     except Exception as exc:
@@ -63,9 +67,10 @@ def runner_ctx_for(symbol: str, view) -> Optional[dict]:
     except Exception as exc:
         print(f"[swing] 4H bars failed for {symbol}: {exc}", file=sys.stderr)
         return None
-    if len(h4_raw) < 30:
+    h4_closed = drop_in_progress_candle(h4_raw, timedelta(hours=4))
+    if len(h4_closed) < 29:
         return None
-    h4 = add_indicators(h4_raw.iloc[:-1].copy())  # closed bars only
+    h4 = add_indicators(h4_closed)  # closed bars only, cut by timestamp
     last = h4.iloc[-1]
     close = float(last["close"])
     ema20 = float(last["ema20"]) if pd.notna(last["ema20"]) else None

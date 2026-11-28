@@ -1,7 +1,31 @@
 """Pure-math indicators. No I/O, no Alpaca, no pandas operations that depend on index."""
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
+
 import pandas as pd
+
+
+def drop_in_progress_candle(df, period: timedelta,
+                            now_utc: datetime | None = None):
+    """Keep only CLOSED bars — a bar is closed once start + period <= now.
+
+    The strategy doc is explicit: evaluate on closed candles. The cut is
+    by timestamp, not blindly `iloc[:-1]`: on a thin symbol with zero
+    trades so far in the current window Alpaca returns no partial bar at
+    all, and dropping the last bar then silently evaluates one completed
+    bar behind (Phase 6 finding). Crypto bars are stamped with their
+    bucket START on clean UTC boundaries (daily at 00:00 UTC), same
+    convention as the day-trade strand's _drop_in_progress_bars.
+
+    Shared by the watcher (entry scans) and swing_runtime (management's
+    regime exit and runner context) so both read the same closed bars.
+    """
+    if len(df) == 0:
+        return df
+    now_utc = now_utc or datetime.now(timezone.utc)
+    cutoff = now_utc - period
+    return df[df.index <= cutoff].copy()
 
 
 def ema(series: pd.Series, period: int) -> pd.Series:
