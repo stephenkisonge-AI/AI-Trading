@@ -1,6 +1,6 @@
 {
   "_doc": "Upcoming earnings dates for the day-trade universe. Owned by .github/workflows/refresh-day-calendars.yml — do not hand-edit. Dates are ET local. Symbols not listed are exempt from the earnings filter (e.g., GLD).",
-  "refreshed_at": "2026-11-22T13:44:18Z",
+  "refreshed_at": "2026-11-29T14:42:22Z",
   "source": "finnhub_free",
   "earnings": {
     "AAPL": [
@@ -39,7 +39,9 @@
     "NFLX": [
       "2027-01-18"
     ],
-    "NVDA": [],
+    "NVDA": [
+      "2027-02-23"
+    ],
     "TSLA": [
       "2027-01-26"
     ],
