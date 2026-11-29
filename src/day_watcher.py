@@ -55,6 +55,7 @@ from src.day_trader import (
     summarize_day_lifecycle,
 )
 from src.heartbeat import ping_heartbeat
+from src.news import news_for_alert
 from src.indicators import atr, ema
 from src.notifier import send_alert
 
@@ -694,6 +695,14 @@ def run_intraday_scan(now_et: datetime) -> dict:
                                 )
                     except Exception as exc:
                         send_alert(f"⚠️ AUTO-EXEC error on {sym}: {exc}")
+                # News context + shadow rule — AFTER the entry attempt so it
+                # never adds latency before the order (fills already drift
+                # ~1 min after the signal). Informational only: it neither
+                # places nor blocks trades (src/news.py).
+                news_block, shadow = news_for_alert(sym, now_et)
+                print(f"[day-watcher] {shadow}")
+                if news_block:
+                    send_alert(news_block)
             else:
                 reason = res.get("skip_reason") or "unknown"
                 skipped_counter[reason] = skipped_counter.get(reason, 0) + 1
