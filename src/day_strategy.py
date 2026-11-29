@@ -104,6 +104,15 @@ _SESSION_START = _time(9, 30)
 # Dead-session no-trade filter — session-RVOL below this aborts entries.
 # Strategy doc indicators block.
 _DEAD_SESSION_RVOL_MAX = 0.7
+
+# Setup B / B-Short (VWAP reclaim / rejection) DISABLED 2026-11-29 by the
+# Phase 12 replay rework (docs/PHASE12_REWORK.md): on 2024-2025 Setup B
+# lost in every time window and stop-distance bucket (-0.26R, n=45) and
+# no repair variant (bar-RVOL 1.5x, 0.5 ATR buffer, TP2 1.5R, 60-min time
+# stop) fixed it; with B off the book was positive both on 2024-2025
+# (+0.07R) and on the untouched 2026 holdout (+0.33R). The evaluators
+# stay (and still run, for the skip telemetry); they just cannot qualify.
+SETUP_B_ENABLED = False
 # -------------------------------------------------------------------------
 
 
@@ -512,6 +521,10 @@ def evaluate_setup_b(
 ) -> dict:
     """Evaluate the 10-condition VWAP Reclaim Continuation setup."""
     conditions: list[dict] = []
+    conditions.append(_check(
+        "setup_b_enabled", SETUP_B_ENABLED,
+        "enabled" if SETUP_B_ENABLED else "Setup B disabled 2026-11-29 (Phase 12)",
+    ))
 
     regime = classify_regime(spy_daily_df)
     intraday = classify_intraday_character(spy_5min_df)
@@ -833,6 +846,10 @@ def evaluate_setup_b_short(
     a red close back under it, in a bearish regime/session.
     """
     conditions: list[dict] = []
+    conditions.append(_check(
+        "setup_b_enabled", SETUP_B_ENABLED,
+        "enabled" if SETUP_B_ENABLED else "Setup B disabled 2026-11-29 (Phase 12)",
+    ))
 
     regime = classify_regime(spy_daily_df)
     intraday = classify_intraday_character(spy_5min_df)

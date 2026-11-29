@@ -44,6 +44,8 @@ if paper performance is strong, I will sit with results for at least
 - **Time-of-day windows are firm:**
   - 9:30 – 9:45 AM ET: opening range observation. NO entries.
   - 9:45 – 10:30 AM: Setup A (ORB) AND Setup B (VWAP-reclaim) both armed.
+    (Setup B/B-Short are DISABLED since 2026-11-29 — so in practice the
+    day strand trades only the ORB, A and A-Short, 9:45–10:30.)
   - 10:30 – 11:30 AM: Setup B only.
   - 11:30 AM – 2:00 PM: midday dead zone. NO new entries; manage only.
   - 2:00 – 3:00 PM: Setup B only (secondary window).
@@ -147,7 +149,12 @@ on different vectors rather than diversifying.
   over all 1-min bars from session open through time *t*, where
   `typ_price = (high + low + close) / 3`. Above VWAP = buyers in
   control intraday; below = sellers.
-- **EMA 9 and EMA 20 on the 5-min chart** — short-term trend.
+- **EMA 9 and EMA 20 on the 5-min chart** — short-term trend. Computed
+  CONTINUOUSLY across sessions, as a chart shows them: warmed up on the
+  last 200 regular-session 5-min bars before today, then today's bars.
+  (Until 2026-11-29 they were computed on today's bars only, so EMA 20
+  did not exist before the 11:05 bar and ATR(14) before 10:40, and
+  Setup A could never fire — docs/PHASE11_DAY_REPLAY.md.)
 - **Opening range** — the high (ORH) and low (ORL) of the first 15
   minutes (9:30–9:45 AM ET). Drawn at 9:45 AM and held all session.
 - **Pre-market high / low (PMH / PML)** — drawn as horizontal lines at
@@ -155,7 +162,8 @@ on different vectors rather than diversifying.
   pre-scan tick. Used as descriptive context only — not in any setup
   trigger condition. If yfinance fetch fails, watcher proceeds without
   these levels.
-- **ATR(14) on the 5-min chart** — for stop sizing.
+- **ATR(14) on the 5-min chart** — for stop sizing. Continuous across
+  sessions, same warm-up as the EMAs.
 - **Bar-RVOL** — for the 5-min bar at time *t*, today's bar volume
   divided by the 20-day average volume of the 5-min bar at the same
   time-of-day slot. Used in setup conditions A.5 and B.6.
@@ -240,6 +248,16 @@ Long entry triggers only when ALL of these are true:
 
 ## Entry Setup B — VWAP Reclaim Continuation
 
+> **STATUS: DISABLED (2026-11-29), with B-Short.** The Phase 12 replay
+> rework (docs/PHASE12_REWORK.md) found Setup B negative in every time
+> window and stop-distance bucket on 2024–2025 (−0.26R, n=45), and no
+> repair variant fixed it: bar-RVOL 1.5×, a 0.5 ATR stop buffer, TP2 at
+> 1.5R and a 60-min time stop all stayed negative. With B off, the book
+> was positive on 2024–2025 (+0.07R) and on the untouched 2026 holdout
+> (+0.33R). Switch: `SETUP_B_ENABLED` in src/day_strategy.py. The
+> evaluator still runs for skip telemetry and cannot qualify. Re-enable
+> only after a reworked B passes the replay.
+
 Long entry triggers only when ALL of these are true:
 
 1. Daily regime is bullish; SPY intraday session is bullish.
@@ -281,6 +299,9 @@ Exact mirror of Setup A. Short entry triggers only when ALL are true:
 TP1 at −1R (cover 50%, stop → breakeven), TP2 at −2R (cover the rest).
 
 ## Entry Setup B-Short — VWAP Rejection Continuation (bearish regime only)
+
+> **STATUS: DISABLED (2026-11-29)** together with Setup B — see above
+> (B-Short: −0.49R, n=6 on 2024–2025).
 
 Exact mirror of Setup B. Short entry triggers only when ALL are true:
 

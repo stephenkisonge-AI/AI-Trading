@@ -30,7 +30,7 @@ from src.day_calendar import (
     load_econ_events,
 )
 from src.day_data import get_pre_market_high_low, get_stock_bars
-from src.day_indicators import bar_rvol, session_rvol, session_vwap
+from src.day_indicators import bar_rvol, regular_session, session_rvol, session_vwap
 from src.day_notifier import (
     format_end_of_session_summary,
     format_pre_session_summary,
@@ -123,6 +123,14 @@ def determine_phase(now_et: datetime) -> Phase:
 # ---------------------------------------------------------------------------
 
 
+# EMA9/EMA20/ATR14 warm up on this many regular-session 5-min bars from
+# BEFORE today (~2.5 sessions; EMA20's seed weight decays to ~2e-9, ATR14's
+# to ~4e-7). A fixed count keeps the values identical at every tick of the
+# day (the history pull's start moves with `now`), which is also what lets
+# the Phase 11 replay reproduce production exactly.
+_INDICATOR_WARMUP_BARS = 200
+
+
 def _add_5min_indicators(
     today_bars: pd.DataFrame,
     history_bars: pd.DataFrame,
@@ -130,12 +138,24 @@ def _add_5min_indicators(
     """Attach the per-bar indicators the day-strategy evaluators need:
     vwap, ema9, ema20, atr14, bar_rvol. session_rvol is fetched
     separately and applied as a pre-filter, not as a column.
+
+    VWAP is session-anchored (resets at 09:30). EMA9/EMA20/ATR14 are
+    CONTINUOUS across sessions, as on a chart: they run over the last
+    _INDICATOR_WARMUP_BARS regular-session history bars plus today.
+    Until 2026-11-29 they ran on today's bars only, so EMA20 was NaN until
+    the 11:05 bar and ATR14 until 10:40: Setup A (window 09:45-10:30)
+    could never qualify and Setup B's morning effectively began at 11:10
+    (docs/PHASE11_DAY_REPLAY.md).
     """
     out = today_bars.copy()
+    warm = regular_session(history_bars).tail(_INDICATOR_WARMUP_BARS)
+    both = pd.concat([warm[["open", "high", "low", "close", "volume"]],
+                      today_bars[["open", "high", "low", "close", "volume"]]])
+    n = len(today_bars)
     out["vwap"] = session_vwap(out)
-    out["ema9"] = ema(out["close"], 9)
-    out["ema20"] = ema(out["close"], 20)
-    out["atr14"] = atr(out, 14)
+    out["ema9"] = ema(both["close"], 9).iloc[len(both) - n:].to_numpy() if n else []
+    out["ema20"] = ema(both["close"], 20).iloc[len(both) - n:].to_numpy() if n else []
+    out["atr14"] = atr(both, 14).iloc[len(both) - n:].to_numpy() if n else []
     out["bar_rvol"] = bar_rvol(out, history_bars)
     return out
 

@@ -202,10 +202,29 @@ def add_indicators_continuous(today5: pd.DataFrame,
     return out
 
 
+def add_indicators_today_only(today5: pd.DataFrame,
+                              hist5: pd.DataFrame) -> pd.DataFrame:
+    """The PRE-2026-11-29 production computation, kept for comparison:
+    EMA9/EMA20/ATR14 on today's bars only (EMA20 NaN until 11:05)."""
+    out = today5.copy()
+    out["vwap"] = session_vwap(out)
+    out["ema9"] = ema(out["close"], 9)
+    out["ema20"] = ema(out["close"], 20)
+    out["atr14"] = atr(out, 14)
+    out["bar_rvol"] = bar_rvol(out, hist5)
+    return out
+
+
 def add_indicators(today5: pd.DataFrame, hist5: pd.DataFrame,
                    mode: str) -> pd.DataFrame:
+    """production — whatever day_watcher._add_5min_indicators does now
+    (continuous since 2026-11-29); today_only — the old computation;
+    continuous — the Phase 11 research version (full history warm-up;
+    equal to production to ~1e-9)."""
     if mode == "production":
         return _add_5min_indicators(today5, hist5)
+    if mode == "today_only":
+        return add_indicators_today_only(today5, hist5)
     if mode == "continuous":
         return add_indicators_continuous(today5, hist5)
     raise ValueError(f"unknown indicator_mode {mode!r}")
@@ -297,10 +316,12 @@ def evaluate_tick(boundary: datetime, days: dict[str, SymbolDay],
         ok = {
             "A": in_a and regime in ("BULLISH", "IMPROVING")
                  and intraday in ("BULLISH", "MIXED"),
-            "B": in_b and regime == "BULLISH" and intraday == "BULLISH",
+            "B": in_b and _ds.SETUP_B_ENABLED and regime == "BULLISH"
+                 and intraday == "BULLISH",
             "AS": in_a and regime == "BEARISH"
                   and intraday in ("BEARISH", "MIXED"),
-            "BS": in_b and regime == "BEARISH" and intraday == "BEARISH",
+            "BS": in_b and _ds.SETUP_B_ENABLED and regime == "BEARISH"
+                  and intraday == "BEARISH",
         }
         if not any(ok.values()):
             return []
@@ -414,6 +435,12 @@ class ReplayConfig:
     sec_fee_rate: float = 0.0000278     # per $ of SELL notional
     taf_per_share: float = 0.000166     # SELL shares, capped
     taf_cap: float = 8.30
+    # Exit-side what-ifs (simulation only — no new signals needed).
+    # None / True = production behaviour.
+    tp1_r: Optional[float] = None       # TP1 at entry ± tp1_r × signal R
+    tp2_r: Optional[float] = None       # TP2 likewise
+    breakeven_after_tp1: bool = True    # move the stop to entry after TP1
+    spy_vwap_exit: bool = True          # rule 2 of manage_position
 
 
 @dataclass
@@ -437,6 +464,11 @@ class Position:
     tp1_filled: bool = False
     exits: list = field(default_factory=list)   # (qty, px, ts, reason)
     fees: float = 0.0
+    hi: float = 0.0          # price extremes while open (excursion stats)
+    lo: float = 0.0
+
+    def __post_init__(self):
+        self.hi = self.lo = self.entry_px
 
     @property
     def is_long(self) -> bool:
@@ -475,6 +507,7 @@ def _close_leg(pos: Position, leg: Leg, px: float, ts, reason: str,
 def process_bar(pos: Position, ts, o: float, h: float, l: float,
                 cfg: ReplayConfig) -> None:
     """Resting OCO legs against one 1-minute bar."""
+    pos.hi, pos.lo = max(pos.hi, h), min(pos.lo, l)
     cons = cfg.fill_model == "conservative"
     for leg in pos.legs:
         if not leg.open:
@@ -499,16 +532,19 @@ def process_bar(pos: Position, ts, o: float, h: float, l: float,
 
 
 def manage_at(pos: Position, run: datetime, price: Optional[float],
-              spy5_day: pd.DataFrame) -> Optional[str]:
+              spy5_day: pd.DataFrame,
+              cfg: Optional[ReplayConfig] = None) -> Optional[str]:
     """Production manage_position's rules at one run. Returns an exit
     reason for a market close, or None (a breakeven move happens in
     place, like production's replace — one action per run)."""
+    cfg = cfg or ReplayConfig()
     if run.astimezone(ET).time() >= _dt._HARD_CLOSE_TIME_ET:
         return "hard_close_355pm"
-    if _spy_broke_vwap_after(spy5_day, pos.fill_time, direction=pos.direction,
-                             now_utc=run.astimezone(UTC)):
+    if cfg.spy_vwap_exit and _spy_broke_vwap_after(
+            spy5_day, pos.fill_time, direction=pos.direction,
+            now_utc=run.astimezone(UTC)):
         return "spy_vwap_break"
-    if pos.tp1_filled:
+    if pos.tp1_filled and cfg.breakeven_after_tp1:
         be = _breakeven_stop_price(pos.entry_px)
         moved = False
         for leg in pos.legs:
@@ -597,6 +633,11 @@ def _finish(pos: Position, st: _State, day: date, cfg: ReplayConfig,
     st.closed.append((day, r))
     sig = pos.sig
     utc = lambda ts: pd.Timestamp(ts).tz_convert(UTC).isoformat()  # noqa: E731
+    r_unit = abs(pos.entry_px - pos.stop0) or float("nan")
+    fav = (pos.hi - pos.entry_px) if pos.is_long else (pos.entry_px - pos.lo)
+    adv = (pos.entry_px - pos.lo) if pos.is_long else (pos.hi - pos.entry_px)
+    last_exit = max(pd.Timestamp(ts) for _, _, ts, _ in pos.exits)
+    held = (last_exit - pd.Timestamp(pos.fill_time)).total_seconds() / 60.0
     trades.append({
         "day": day.isoformat(), "symbol": sig["symbol"], "setup": sig["setup"],
         "direction": pos.direction, "signal_bar_ts": sig["signal_bar_ts"],
@@ -607,6 +648,8 @@ def _finish(pos: Position, st: _State, day: date, cfg: ReplayConfig,
         "exits": [(q, round(px, 4), utc(ts), why) for q, px, ts, why in pos.exits],
         "pnl_gross": round(gross, 2), "fees": round(pos.fees, 2),
         "pnl": round(net, 2), "r": round(r, 3),
+        "mfe_r": round(fav / r_unit, 3), "mae_r": round(adv / r_unit, 3),
+        "minutes_held": round(held, 1),
         "exit_reasons": sorted({why for *_, why in pos.exits}),
     })
 
@@ -662,7 +705,7 @@ def simulate(signals: list[dict], trading_days: list[date],
                     counters["half_day_close"] += 1
                 else:
                     px = last_close_before(m1, run)
-                    reason = manage_at(pos, run, px, spy5)
+                    reason = manage_at(pos, run, px, spy5, cfg)
                 if reason and px:
                     fill = _adverse(px, cfg.market_slippage_bps, pos.is_long)
                     for leg in pos.legs:
@@ -689,12 +732,19 @@ def simulate(signals: list[dict], trading_days: list[date],
                 fill = _adverse(price, cfg.market_slippage_bps, not long)
                 shares = sizing["shares"]
                 stop0 = round(sig["stop"], 2)
+                tp1, tp2 = sig["tp1"], sig["tp2"]
+                r_sig = abs(sig["entry"] - sig["stop"])
+                sgn = 1 if long else -1
+                if cfg.tp1_r is not None:
+                    tp1 = sig["entry"] + sgn * cfg.tp1_r * r_sig
+                if cfg.tp2_r is not None:
+                    tp2 = sig["entry"] + sgn * cfg.tp2_r * r_sig
                 q1 = shares // 2
                 q2 = shares - q1
-                legs = ([Leg(q1, round(sig["tp1"], 2), stop0, True),
-                         Leg(q2, round(sig["tp2"], 2), stop0, False)]
+                legs = ([Leg(q1, round(tp1, 2), stop0, True),
+                         Leg(q2, round(tp2, 2), stop0, False)]
                         if q1 >= 1 and q2 >= 1 else
-                        [Leg(shares, round(sig["tp1"], 2), stop0, True)])
+                        [Leg(shares, round(tp1, 2), stop0, True)])
                 pos = Position(sig, sig["direction"], shares, fill, run, stop0, legs)
                 if not long:
                     pos.fees += _sell_fees(cfg, shares, fill)

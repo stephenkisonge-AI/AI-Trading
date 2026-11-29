@@ -169,18 +169,37 @@ def test_pruning_never_changes_a_winner(market):
                 for h in full], b
 
 
-def test_continuous_mode_has_ema20_and_atr_from_the_first_bar(market):
+def test_production_indicators_exist_from_the_first_bar_since_the_fix(market):
     test_day, m1, m5, daily = market
+    old = dr.build_symbol_day("NVDA", test_day, m5["NVDA"], daily["NVDA"], None, "today_only")
     prod = dr.build_symbol_day("NVDA", test_day, m5["NVDA"], daily["NVDA"], None, "production")
     cont = dr.build_symbol_day("NVDA", test_day, m5["NVDA"], daily["NVDA"], None, "continuous")
     first = pd.Timestamp(datetime.combine(test_day, time(9, 45), tzinfo=ET))
-    # Production: today-only EMA20 / ATR14 are NaN inside Setup A's window.
-    assert prod.ind5.loc[:first, "ema20"].isna().all()
-    assert prod.ind5.loc[:first, "atr14"].isna().all()
-    # Continuous: present from 09:30, VWAP and bar-RVOL unchanged.
-    assert cont.ind5["ema20"].notna().all() and cont.ind5["atr14"].notna().all()
-    pd.testing.assert_series_equal(prod.ind5["vwap"], cont.ind5["vwap"])
-    pd.testing.assert_series_equal(prod.ind5["bar_rvol"], cont.ind5["bar_rvol"])
+    # The pre-2026-11-29 computation: NaN inside Setup A's window.
+    assert old.ind5.loc[:first, "ema20"].isna().all()
+    assert old.ind5.loc[:first, "atr14"].isna().all()
+    # Production now: present from 09:30; VWAP and bar-RVOL unchanged.
+    assert prod.ind5["ema20"].notna().all() and prod.ind5["atr14"].notna().all()
+    pd.testing.assert_series_equal(prod.ind5["vwap"], old.ind5["vwap"])
+    pd.testing.assert_series_equal(prod.ind5["bar_rvol"], old.ind5["bar_rvol"])
+    # The research "continuous" mode (full-history warm-up) agrees.
+    for col in ("ema9", "ema20", "atr14"):
+        assert np.allclose(prod.ind5[col], cont.ind5[col], rtol=1e-6), col
+
+
+def test_setup_b_is_disabled_but_still_evaluated(market):
+    import src.day_strategy as ds
+    test_day, m1, m5, daily = market
+    sd = dr.build_symbol_day("NVDA", test_day, m5["NVDA"], daily["NVDA"], None, "production")
+    spy = dr.build_symbol_day("SPY", test_day, m5["SPY"], daily["SPY"], None, "production")
+    b = datetime.combine(test_day, time(11, 0), tzinfo=ET)
+    res = dr.evaluate_symbol(sd, b, spy.ind5.loc[:pd.Timestamp(b - dr.BAR5)],
+                             dr.spy_daily_for(test_day, daily["SPY"]))
+    assert ds.SETUP_B_ENABLED is False
+    for key in ("B", "BS"):
+        first = res[key]["conditions"][0]
+        assert first["name"] == "setup_b_enabled" and first["passed"] is False
+        assert res[key]["qualified"] is False
 
 
 def test_to_5min_matches_bucket_convention():

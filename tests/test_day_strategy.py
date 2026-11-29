@@ -359,7 +359,20 @@ def _bullish_spy_5min_strict(session_date: date) -> pd.DataFrame:
     return _bullish_spy_5min(session_date)
 
 
-def test_setup_b_qualifies_when_all_conditions_pass():
+@pytest.fixture
+def setup_b_enabled(monkeypatch):
+    """Setup B is switched off in production since 2026-11-29 (Phase 12);
+    its evaluator logic is still tested with the switch on."""
+    import src.day_strategy as ds
+    monkeypatch.setattr(ds, "SETUP_B_ENABLED", True)
+
+
+def test_setup_b_cannot_qualify_while_disabled():
+    import src.day_strategy as ds
+    assert ds.SETUP_B_ENABLED is False
+
+
+def test_setup_b_qualifies_when_all_conditions_pass(setup_b_enabled):
     result = evaluate_setup_b(
         symbol="AAPL",
         now_et=_et_dt(date(2026, 5, 27), time(10, 0)),
@@ -529,7 +542,7 @@ def _eval_b(cand):
     )
 
 
-def test_setup_b_rejects_stop_tighter_than_floor():
+def test_setup_b_rejects_stop_tighter_than_floor(setup_b_enabled):
     # touch_low=99.85 → stop=99.75 → stop_dist=0.25 = 0.25% < 0.3% floor.
     result = _eval_b(_setup_b_with_stop(touch_low=99.85))
     failed = {c["name"] for c in result["conditions"] if not c["passed"]}
@@ -538,7 +551,7 @@ def test_setup_b_rejects_stop_tighter_than_floor():
     assert failed == {"stop_below_vwap_touch_within_atr_cap"}, failed
 
 
-def test_setup_b_accepts_stop_just_above_floor():
+def test_setup_b_accepts_stop_just_above_floor(setup_b_enabled):
     # touch_low=99.70 → stop=99.60 → stop_dist=0.40 = 0.40% > 0.3% floor.
     result = _eval_b(_setup_b_with_stop(touch_low=99.70))
     failed = {c["name"] for c in result["conditions"] if not c["passed"]}
@@ -643,7 +656,7 @@ def _setup_b_short_candidate_passing() -> pd.DataFrame:
     )
 
 
-def test_setup_b_short_qualifies_in_bearish_regime():
+def test_setup_b_short_qualifies_in_bearish_regime(setup_b_enabled):
     result = evaluate_setup_b_short(
         symbol="NVDA",
         now_et=_et_dt(date(2026, 5, 27), time(9, 50)),

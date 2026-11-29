@@ -32,6 +32,17 @@ _SESSION_START = _time(9, 30)
 _OPENING_RANGE_MINUTES = 15
 
 
+_SESSION_END = _time(16, 0)
+
+
+def regular_session(bars: pd.DataFrame) -> pd.DataFrame:
+    """Rows whose ET clock time is in [09:30, 16:00)."""
+    if len(bars) == 0:
+        return bars
+    t = bars.index.tz_convert(_ET).time
+    return bars[[(_SESSION_START <= x < _SESSION_END) for x in t]]
+
+
 def _require_tz_aware(bars: pd.DataFrame) -> None:
     if bars.index.tz is None:
         raise ValueError(
