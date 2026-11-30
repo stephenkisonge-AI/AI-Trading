@@ -55,7 +55,13 @@ jobs:
           cache: 'pip'
 
       - name: Install dependencies
-        run: pip install -r requirements.txt
+        run: |
+          # Exact pins (ci-constraints.txt) + wheels only, so an upstream
+          # release can't change or break what runs; one retry for PyPI
+          # blips. (2026-11-29: lxml 6.2.1 sdist-before-wheels race;
+          # 2026-09-28: pypi.org read timeouts.)
+          PIP="pip install --prefer-binary --retries 10 --timeout 60 -r requirements.txt -c ci-constraints.txt"
+          $PIP || { echo "pip install failed - retrying in 30s"; sleep 30; $PIP; }
 
       - name: Send Telegram test ping
         if: github.event.inputs.test_ping == 'true'

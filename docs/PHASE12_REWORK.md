@@ -89,7 +89,7 @@ reproduces the tested variant exactly.
 | Reuters, Bloomberg, FT | Paywalled; no licensed free feed — **not scraped** |
 | TradingView calendar, Nasdaq earnings | No public API; terms forbid automated access — **not scraped**. Same data from primary sources: official econ calendars, Finnhub earnings |
 | CNBC | Public RSS exists; not wired (general market headlines, no symbol tags) |
-| SEC EDGAR | Official free API, but it **requires a contact email in the User-Agent** — waiting on the owner's choice |
+| SEC EDGAR | **Dropped (owner's decision, 2026-11-30).** The free API requires a contact email in every request's User-Agent |
 | Federal Reserve (FOMC) | Already in the econ calendar (2026–2027) |
 | BEA | **2027 PCE + GDP added from BEA's official 2027 schedule**; the Q1 PCE guesses were wrong (fixed) |
 | BLS | Blocks automated downloads; CPI/NFP 2027 already present (flagged in the file) |
