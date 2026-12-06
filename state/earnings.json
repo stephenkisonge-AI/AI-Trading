@@ -1,6 +1,6 @@
 {
   "_doc": "Upcoming earnings dates for the day-trade universe. Owned by .github/workflows/refresh-day-calendars.yml — do not hand-edit. Dates are ET local. Symbols not listed are exempt from the earnings filter (e.g., GLD).",
-  "refreshed_at": "2026-11-29T14:42:22Z",
+  "refreshed_at": "2026-12-06T14:50:24Z",
   "source": "finnhub_free",
   "earnings": {
     "AAPL": [
@@ -13,10 +13,12 @@
       "2027-02-03"
     ],
     "AVGO": [
-      "2026-12-09"
+      "2026-12-09",
+      "2027-03-02"
     ],
     "COST": [
-      "2026-12-10"
+      "2026-12-10",
+      "2027-03-03"
     ],
     "GOOGL": [
       "2027-02-02"
