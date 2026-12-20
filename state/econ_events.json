@@ -1,12 +1,8 @@
 {
   "_doc": "Tier-1 US economic events for the next ~35 days. Owned by .github/workflows/refresh-day-calendars.yml — do not hand-edit. datetime_et is the scheduled release time in ET with offset; the watcher's no-trade window is [event - 30 min, event + 30 min].",
-  "refreshed_at": "2026-12-13T20:33:22Z",
+  "refreshed_at": "2026-12-20T11:20:16Z",
   "source": "hardcoded_calendar",
   "events": [
-    {
-      "name": "FOMC",
-      "datetime_et": "2026-12-16T14:00:00-05:00"
-    },
     {
       "name": "PCE",
       "datetime_et": "2026-12-23T08:30:00-05:00"
